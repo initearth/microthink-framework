@@ -1,5 +1,5 @@
 {
-    "name": "youvision/microthink-framework",
+    "name": "initearth/microthink-framework",
     "description": "A minimal PHP framework inspired by ThinkPHP8, powered by SQLite and MySQL.",
     "type": "project",
     "license": "MIT",

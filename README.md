@@ -93,7 +93,7 @@ microthink-framework/
 使用 `composer create-project` 直接创建项目：
 
 ```bash
-composer create-project youvision/microthink-framework mt
+composer create-project initearth/microthink-framework mt
 ```
 
 该命令会创建 `mt` 目录、安装依赖，并自动创建 `public/uploads` 缩略图目录。创建完成后进入目录并启动服务：
