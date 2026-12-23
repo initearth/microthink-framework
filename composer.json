@@ -26,6 +26,9 @@
             "microthink\\": "src/",
             "app\\": "app/"
         },
+        "psr-0": {
+            "": "extend/"
+        },
         "files": [
             "app/common.php"
         ]

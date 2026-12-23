@@ -8,7 +8,7 @@ Options -Indexes
 
     RewriteRule ^uploads/\.cache/ - [F,L]
 
-    RewriteRule ^(?:vendor|src|app|config|database|route|tests|\.git|\.github)(?:/|$) - [F,L]
+    RewriteRule ^(?:vendor|src|app|config|database|route|extend|tests|\.git|\.github)(?:/|$) - [F,L]
     RewriteRule ^(?:composer\.json|composer\.lock|phpunit\.xml\.dist|\.env|\.phpunit\.result\.cache)$ - [F,L]
 
     RewriteRule ^thumb/ index.php [QSA,L]

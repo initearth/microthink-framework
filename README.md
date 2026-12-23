@@ -52,6 +52,7 @@ microthink-framework/
 │  │  ├─ css/index.css
 │  │  └─ js/index.js
 │  └─ ui/layui/
+├─ extend/               第三方扩展类库目录（PSR-0 自动加载）
 ├─ tests/
 ├─ config/
 │  ├─ app.php
@@ -140,6 +141,18 @@ composer install
 ```bash
 composer dump-autoload
 ```
+
+## 扩展类库
+
+保留 ThinkPHP8 的 `extend/` 扩展机制：`composer.json` 通过 `psr-0` 将空命名空间映射到 `extend/`，无需单独配置即可自动加载放在该目录下的第三方或自定义类库。
+
+目录与类名的对应关系遵循 PSR-0（命名空间分隔符与下划线均映射到目录）：
+
+```text
+extend/Org/Util/String.php  →  Org\Util\String  或  Org_Util_String
+```
+
+新增文件后若未生效，执行 `composer dump-autoload`。
 
 ## 测试
 
@@ -439,7 +452,16 @@ return Response::json(['ok' => true]);
 | `config/thumb.php` | `thumb` | 缩略图源目录、缓存目录、尺寸上限与预设 |
 | `config/middleware.php` | `middleware` | 闭包中间件数组 |
 
-因此 `config('app.debug')`、`config('database.driver')`、`config('thumb.presets.small.w')` 等点语法保持不变。新增配置文件只需在 `config/` 下放置返回数组的 `.php` 文件（文件名与顶层键对应）。
+因此 `config('app.debug')`、`config('database.driver')`、`config('thumb.presets.small.w')` 等点语法保持不变。`config()` 参考 ThinkPHP8 实现：无参返回全部配置，按 `.` 逐级查询（未命中返回默认值），`config('?app.debug')` 判断是否存在，传数组可批量设置或按第二参数指定一级配置名合并设置：
+
+```php
+config();                                  // 全部配置
+config('thumb.presets.small.w', 120);      // 逐级查询，未命中返回默认值 120
+config('?app.debug');                      // 存在性判断
+config(['debug' => true], 'app');          // 合并到 app 配置
+```
+
+新增配置文件只需在 `config/` 下放置返回数组的 `.php` 文件（文件名与顶层键对应）。
 
 `config/app.php`：
 
@@ -509,17 +531,44 @@ return [
 
 ## 助手函数
 
-`app/common.php` 由 Composer 自动加载，提供少量全局助手函数：
+`app/common.php` 由 Composer 自动加载，参考 [ThinkPHP8 助手函数](https://doc.thinkphp.cn/v8_0/helper.html) 提供全局助手函数：
 
 | 函数 | 说明 |
 |---|---|
 | `app()` | 获取当前 `App` 实例 |
-| `config('database.driver')` | 读取配置，支持点语法 |
+| `config($name, $default)` | 配置读写：`.` 逐级查询、`?key` 判存在、数组批量/分组设置 |
+| `cache($name, $value, $options, $tag)` | 文件缓存（位于 `runtime/cache`）：读取、设置、删除、`?key` 判存在、标签清理 |
+| `cookie($name, $value, $option)` | Cookie 读写、删除（`null`）、`?name` 判存在 |
+| `env($name, $default)` | 读取环境变量，支持 `.` 转 `_` 与大写查找 |
+| `input($key, $default, $filter)` | 获取请求输入，支持 `?key` 判存在、`来源.key` 前缀与过滤器 |
+| `session($name, $value)` | Session 读写、删除（`null`）、清空（`null` 名称）、`?name` 判存在 |
+| `url($url, $vars, $suffix, $domain)` | 生成 URL，支持查询参数、后缀与域名 |
+| `validate($rules, $message, $batch, $failException)` | 创建验证器，支持规则数组与 `app\validate\` 验证器类 |
+| `extend_path($path)` | 扩展类库目录（`extend/`） |
+| `app_path($path)` | 当前应用目录（`app/`） |
+| `base_path($path)` | 应用基础目录（同 `app_path()`） |
+| `config_path($path)` | 应用配置目录（`config/`） |
+| `public_path($path)` | Web 根目录（项目已扁平化，等同 `root_path()`） |
+| `root_path($path)` | 应用根目录 |
+| `runtime_path($path)` | 应用运行时目录（`runtime/`） |
 | `request()` | 获取当前 `Request` |
 | `db()` | 获取当前 `Db` 实例 |
 | `view('index', $vars)` | 渲染原生 PHP 模板 |
 | `e($value)` | HTML 转义 |
 | `loop($sql, $bindings, $template)` | 灵动标签：查询并循环渲染 |
+
+常用示例：
+
+```php
+config('thumb.presets.small.w', 120);
+cache('site.stats', $stats, 3600, 'site');
+cookie('theme', 'dark', ['expire' => 86400, 'httponly' => true]);
+env('database.driver', 'sqlite');
+input('post.title', '', 'trim');
+session('user_id', 1);
+url('/docs', ['page' => 2], false, true);
+validate(['title' => 'required|max:200'])->check(input());
+```
 
 模板中还可以使用全局 `$think`，它是当前 `Db` 实例的别名：
 

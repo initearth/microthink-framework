@@ -164,7 +164,16 @@ $tagClose = '[/' . 't:loop]';
                         </thead>
                         <tbody>
                         <tr><td><code>app()</code></td><td>获取当前 <code>App</code> 实例</td></tr>
-                        <tr><td><code>config('database.driver')</code></td><td>读取配置，支持点语法</td></tr>
+                        <tr><td><code>config('database.driver')</code></td><td>配置读写，支持 <code>.</code> 逐级查询、<code>?key</code> 判存在</td></tr>
+                        <tr><td><code>cache('key', $value, 3600)</code></td><td>文件缓存读写与删除</td></tr>
+                        <tr><td><code>cookie('name', $value)</code></td><td>Cookie 读写与删除</td></tr>
+                        <tr><td><code>env('app.debug')</code></td><td>读取环境变量</td></tr>
+                        <tr><td><code>input('post.title', '', 'trim')</code></td><td>获取请求输入，支持来源前缀与过滤器</td></tr>
+                        <tr><td><code>session('user_id', 1)</code></td><td>Session 读写与删除</td></tr>
+                        <tr><td><code>url('/docs', ['page' => 2])</code></td><td>生成 URL</td></tr>
+                        <tr><td><code>validate($rules)</code></td><td>创建验证器</td></tr>
+                        <tr><td><code>app_path() / base_path() / config_path()</code></td><td>应用、基础与配置目录</td></tr>
+                        <tr><td><code>public_path() / root_path() / runtime_path()</code></td><td>Web 根、项目根与运行时目录</td></tr>
                         <tr><td><code>request()</code></td><td>获取当前 <code>Request</code></td></tr>
                         <tr><td><code>db()</code></td><td>获取当前 <code>Db</code> 实例</td></tr>
                         <tr><td><code>view('index', $vars)</code></td><td>渲染原生 PHP 模板</td></tr>

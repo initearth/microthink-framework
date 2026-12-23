@@ -1,6 +1,7 @@
 /vendor/
 /database/*.sqlite
 /uploads/.cache/
+/runtime/
 /.phpunit.result.cache
 /.idea/
 /.vscode/

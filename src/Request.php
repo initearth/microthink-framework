@@ -66,11 +66,31 @@ final class Request
         return $this->json[$key] ?? $default;
     }
 
-    public function input(string $key, mixed $default = null): mixed
+    public function input(?string $key = null, mixed $default = null): mixed
     {
+        if ($key === null) {
+            return array_merge($this->query, $this->json(), $this->post);
+        }
+
         return $this->post[$key]
             ?? $this->query[$key]
             ?? ($this->json()[$key] ?? $default);
+    }
+
+    public function has(string $key): bool
+    {
+        return array_key_exists($key, $this->post)
+            || array_key_exists($key, $this->query)
+            || array_key_exists($key, $this->json());
+    }
+
+    public function server(?string $key = null, mixed $default = null): mixed
+    {
+        if ($key === null) {
+            return $this->server;
+        }
+
+        return $this->server[$key] ?? $default;
     }
 
     public function header(string $name, mixed $default = null): mixed

@@ -16,6 +16,7 @@ final class App
     private Container $container;
     private ?Db $db = null;
     private View $view;
+    private ?Cache $cache = null;
 
     public static function start(string $root): self
     {
@@ -57,16 +58,28 @@ final class App
         return $this->view;
     }
 
+    public function root(): string
+    {
+        return rtrim($this->root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+    }
+
+    public function cache(): Cache
+    {
+        return $this->cache ??= new Cache($this->root() . 'runtime' . DIRECTORY_SEPARATOR . 'cache');
+    }
+
     public function config(?string $key = null, mixed $default = null): mixed
     {
-        if ($key === null) {
+        if ($key === null || $key === '') {
             return $this->config;
         }
 
+        $segments = explode('.', $key);
+        $segments[0] = strtolower($segments[0]);
         $value = $this->config;
 
-        foreach (explode('.', $key) as $segment) {
-            if (!is_array($value) || !array_key_exists($segment, $value)) {
+        foreach ($segments as $segment) {
+            if (!is_array($value) || !isset($value[$segment])) {
                 return $default;
             }
 
@@ -74,6 +87,35 @@ final class App
         }
 
         return $value;
+    }
+
+    public function hasConfig(string $key): bool
+    {
+        $first = strtolower(explode('.', $key, 2)[0]);
+
+        if (!str_contains($key, '.') && !isset($this->config[$first])) {
+            return false;
+        }
+
+        return $this->config($key) !== null;
+    }
+
+    public function setConfig(array $config, ?string $name = null): array
+    {
+        if ($name === null || $name === '') {
+            $this->config = array_merge($this->config, array_change_key_case($config));
+
+            return $this->config;
+        }
+
+        $name = strtolower($name);
+        $current = $this->config[$name] ?? [];
+
+        $this->config[$name] = is_array($current)
+            ? array_merge($current, $config)
+            : $config;
+
+        return $this->config[$name];
     }
 
     private function __construct(private string $root)
