@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace mini\Tests;
+namespace microthink\Tests;
 
-use mini\Response;
+use microthink\Response;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 

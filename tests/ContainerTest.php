@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace mini\Tests;
+namespace microthink\Tests;
 
-use mini\Container;
+use microthink\Container;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 

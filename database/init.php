@@ -33,7 +33,7 @@ if ($schema === false) {
 }
 
 try {
-    $db = new mini\Db($dbConfig);
+    $db = new microthink\Db($dbConfig);
 
     foreach (explode(';', $schema) as $statement) {
         $statement = preg_replace('/^\s*--.*$/m', '', $statement);

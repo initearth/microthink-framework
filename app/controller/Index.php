@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace app\controller;
 
-use mini\View;
+use microthink\View;
 
 final class Index
 {

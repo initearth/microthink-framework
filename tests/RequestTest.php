@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace mini\Tests;
+namespace microthink\Tests;
 
-use mini\Request;
+use microthink\Request;
 use PHPUnit\Framework\TestCase;
 
 final class RequestTest extends TestCase

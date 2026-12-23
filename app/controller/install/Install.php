@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace app\controller\install;
 
-use mini\Db;
-use mini\Request;
-use mini\Response;
+use microthink\Db;
+use microthink\Request;
+use microthink\Response;
 use RuntimeException;
 use Throwable;
 

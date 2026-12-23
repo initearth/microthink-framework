@@ -6,8 +6,8 @@ namespace app\controller;
 
 use League\Glide\Filesystem\FileNotFoundException as GlideFileNotFoundException;
 use League\Glide\ServerFactory;
-use mini\Request;
-use mini\Response;
+use microthink\Request;
+use microthink\Response;
 use Throwable;
 
 final class Thumbnail

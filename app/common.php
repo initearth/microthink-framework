@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use mini\App;
-use mini\Db;
-use mini\Request;
+use microthink\App;
+use microthink\Db;
+use microthink\Request;
 
 function app(): App
 {

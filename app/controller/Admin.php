@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace app\controller;
 
-use mini\Request;
-use mini\Response;
+use microthink\Request;
+use microthink\Response;
 
 final class Admin
 {

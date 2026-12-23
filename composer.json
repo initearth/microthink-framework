@@ -23,7 +23,7 @@
     },
     "autoload": {
         "psr-4": {
-            "mini\\": "src/",
+            "microthink\\": "src/",
             "app\\": "app/"
         },
         "files": [
@@ -32,7 +32,7 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "mini\\Tests\\": "tests/"
+            "microthink\\Tests\\": "tests/"
         }
     },
     "scripts": {

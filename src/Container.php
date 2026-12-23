@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace mini;
+namespace microthink;
 
 use Closure;
 use ReflectionClass;

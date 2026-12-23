@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace mini\Tests;
+namespace microthink\Tests;
 
-use mini\View;
+use microthink\View;
 use PHPUnit\Framework\TestCase;
 
 final class ViewTest extends TestCase

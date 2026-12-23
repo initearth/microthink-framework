@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace mini\Tests;
+namespace microthink\Tests;
 
-use mini\Db;
+use microthink\Db;
 use PHPUnit\Framework\TestCase;
 
 final class DbTest extends TestCase
