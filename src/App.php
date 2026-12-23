@@ -127,7 +127,10 @@ final class App
         $this->request = Request::capture();
         $this->container = new Container();
 
-        $this->view = new View($this->config['view']['path']);
+        $this->view = new View(
+            $this->config['view']['path'],
+            (string) ($this->config['view']['suffix'] ?? '.html')
+        );
 
         $this->container->singleton(Request::class, $this->request);
         $this->container->singleton(View::class, $this->view);

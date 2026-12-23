@@ -504,14 +504,13 @@ if (!function_exists('admin_user')) {
     }
 }
 
-if (!function_exists('loop')) {
-    function loop(string $sql, array $bindings = [], string $template = ''): string
+if (!function_exists('loopr')) {
+    function loopr(array $rows, string $template = ''): string
     {
-        $rows = (array) db()->query($sql, $bindings);
         $total = count($rows);
         $html = '';
 
-        foreach ($rows as $index => $row) {
+        foreach (array_values($rows) as $index => $row) {
             $row = is_array($row) ? $row : [];
 
             $vars = $row + [
@@ -533,5 +532,12 @@ if (!function_exists('loop')) {
         }
 
         return $html;
+    }
+}
+
+if (!function_exists('loop')) {
+    function loop(string $sql, array $bindings = [], string $template = ''): string
+    {
+        return loopr((array) db()->query($sql, $bindings), $template);
     }
 }

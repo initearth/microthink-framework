@@ -31,11 +31,45 @@ final class ViewTest extends TestCase
 
     public function testVariablesAreEscaped(): void
     {
-        file_put_contents($this->dir . '/hello.php', '<?= e($name) ?>');
+        file_put_contents($this->dir . '/hello.html', '<?= e($name) ?>');
 
         self::assertSame(
             '&lt;b&gt;',
             (new View($this->dir))->render('hello', ['name' => '<b>'])
         );
+        self::assertSame('&lt;b&gt;', (new View($this->dir))->render('hello.html', ['name' => '<b>']));
+    }
+
+    public function testCustomSuffix(): void
+    {
+        file_put_contents($this->dir . '/hello.tpl', '<?= e($name) ?>');
+
+        self::assertSame(
+            '&lt;b&gt;',
+            (new View($this->dir, '.tpl'))->render('hello', ['name' => '<b>'])
+        );
+    }
+
+    public function testArrayLoopTag(): void
+    {
+        file_put_contents(
+            $this->dir . '/items.html',
+            '[t:loopr={$feedbacks }]'
+            . '[!--i--]/[!--index--]/[!--total--]: [!--title--] | [!--!title--]' . "\n"
+            . '[/t:loopr]'
+        );
+
+        self::assertSame(
+            "1/0/2: &lt;b&gt;title&lt;/b&gt; | <b>title</b>\n"
+            . "2/1/2: second | second\n",
+            (new View($this->dir))->render('items', [
+                'feedbacks' => [
+                    ['title' => '<b>title</b>'],
+                    ['title' => 'second'],
+                ],
+            ])
+        );
+
+        self::assertSame('', (new View($this->dir))->render('items', ['feedbacks' => null]));
     }
 }

@@ -9,16 +9,21 @@ use Throwable;
 
 final class View
 {
-    public function __construct(private string $path)
+    public function __construct(private string $path, private string $suffix = '.html')
     {
     }
 
     public function render(string $template, array $vars = []): string
     {
+        $template = str_replace('/', DIRECTORY_SEPARATOR, $template);
+
+        if (!str_ends_with($template, $this->suffix)) {
+            $template .= $this->suffix;
+        }
+
         $file = rtrim($this->path, DIRECTORY_SEPARATOR)
             . DIRECTORY_SEPARATOR
-            . str_replace('/', DIRECTORY_SEPARATOR, $template)
-            . '.php';
+            . $template;
 
         if (!is_file($file)) {
             throw new RuntimeException('模板不存在：' . $file);
@@ -66,6 +71,17 @@ final class View
 
     private function compileTags(string $source): string
     {
+        $source = preg_replace_callback(
+            '/\[t:loopr=\{\s*\$([A-Za-z_][A-Za-z0-9_]*)\s*\}\](.*?)\[\/t:loopr\]/s',
+            static function (array $matches): string {
+                $name = $matches[1];
+
+                return '<?= loopr(is_array($' . $name . ') ? $' . $name . ' : [], '
+                    . var_export($matches[2], true) . ') ?>';
+            },
+            $source
+        ) ?? $source;
+
         return preg_replace_callback(
             '/\[t:loop\s+sql="(.*?)"(?:\s+bind(?:ings)?="(.*?)")?\s*\](.*?)\[\/t:loop\]/s',
             static function (array $matches): string {

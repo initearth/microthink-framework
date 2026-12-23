@@ -77,14 +77,14 @@ microthink-framework/
 │  └─ view/
 │     ├─ admin/
 │     │  ├─ user/
-│     │  │  └─ index.php
-│     │  ├─ index.php
-│     │  └─ login.php
+│     │  │  └─ index.html
+│     │  ├─ index.html
+│     │  └─ login.html
 │     ├─ docs/
-│     │  ├─ index.php
-│     │  └─ template.php
+│     │  ├─ index.html
+│     │  └─ template.html
 │     └─ home/
-│        └─ index.php
+│        └─ index.html
 ├─ database/
 │  ├─ schema.sql
 │  ├─ schema.mysql.sql
@@ -485,7 +485,7 @@ return Response::json(['ok' => true]);
 | `config/middleware.php` | `middleware` | 闭包中间件数组 |
 | `config/session.php` | `session` | Session 自动启动与会话名 |
 | `config/thumb.php` | `thumb` | 缩略图源目录、缓存目录、尺寸上限与预设 |
-| `config/view.php` | `view` | 原生 PHP 模板目录 |
+| `config/view.php` | `view` | 原生 PHP 模板目录与后缀（默认 `.html`） |
 
 因此 `config('app.debug')`、`config('database.driver')`、`config('thumb.presets.small.w')` 等点语法保持不变。`config()` 参考 ThinkPHP8 实现：无参返回全部配置，按 `.` 逐级查询（未命中返回默认值），`config('?app.debug')` 判断是否存在，传数组可批量设置或按第二参数指定一级配置名合并设置：
 
@@ -573,8 +573,11 @@ return [
 ```php
 return [
     'path' => __DIR__ . '/../app/view',
+    'suffix' => '.html',
 ];
 ```
+
+模板后缀由 `view.suffix` 控制，默认 `.html`；模板内容仍是原生 PHP（可写 `<?= e($title) ?>` 与 `[t:loop]` 灵动标签），编译后的缓存文件以 `.php` 写入系统临时目录执行。调用 `render('home/index')` 或 `view('home/index')` 时无需带后缀。
 
 `config/thumb.php`：
 
@@ -629,7 +632,8 @@ return [
 | `view('index', $vars)` | 渲染原生 PHP 模板 |
 | `e($value)` | HTML 转义 |
 | `admin_user()` | 获取当前 Session 中的管理员用户 |
-| `loop($sql, $bindings, $template)` | 灵动标签：查询并循环渲染 |
+| `loop($sql, $bindings, $template)` | 灵动标签 `[t:loop]`：查询并循环渲染 |
+| `loopr($rows, $template)` | 灵动标签 `[t:loopr]`：循环渲染数组记录 |
 
 常用示例：
 
@@ -674,7 +678,12 @@ return view('index', ['feedbacks' => $feedbacks]);
 
 ## 灵动标签
 
-模板中可以使用 `[t:loop]...[/t:loop]` 直接写 SQL 并循环输出。
+模板提供两种循环标签：
+
+- `[t:loop]...[/t:loop]`：直接写 SQL 并循环输出
+- `[t:loopr={$var}]...[/t:loopr]`：循环控制器传入的数组变量，不执行 SQL
+
+### SQL 循环 `[t:loop]`
 
 语法：
 
@@ -722,6 +731,28 @@ return view('index', ['feedbacks' => $feedbacks]);
 ```
 
 标签最终会编译为 `loop()` 调用，底层仍只调用 `Db::query()`，不引入 ORM。
+
+### 数组循环 `[t:loopr]`
+
+循环控制器传入的二维关联数组（如 `db()->query()` 的结果），语法：
+
+```text
+[t:loopr={$feedbacks}]
+<li>[!--i--]. [!--title--]</li>
+[/t:loopr]
+```
+
+`{$feedbacks}` 内的变量名可带空格；变量不存在或不是数组时输出空字符串。字段占位符与 `[t:loop]` 完全一致（`[!--field--]`、`[!--!field--]`、`[!--i--]`、`[!--index--]`、`[!--total--]`）。
+
+控制器示例：
+
+```php
+return view('home/index', [
+    'feedbacks' => db()->query('SELECT id, title FROM feedback ORDER BY id DESC LIMIT 10'),
+]);
+```
+
+标签编译为 `loopr()` 调用（底层复用同一套占位符渲染逻辑，不执行 SQL）。
 
 ### 嵌套使用
 
