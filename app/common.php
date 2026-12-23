@@ -358,7 +358,6 @@ function admin_user(): ?array
     if (!is_array($user) || (int) $user['disabled'] === 1) {
         session('admin_id', null);
         session('admin_username', null);
-        session('admin_token', null);
 
         return null;
     }

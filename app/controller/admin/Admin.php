@@ -83,19 +83,14 @@ final class Admin
             session_regenerate_id(true);
         }
 
-        $token = bin2hex(random_bytes(32));
         session('admin_id', $id);
         session('admin_username', (string) $user['username']);
-        session('admin_token', $token);
 
         return Response::json([
             'status' => 'success',
             'code' => 0,
             'message' => '登录成功',
             'data' => [
-                'token' => $token,
-                'tokenType' => 'Bearer',
-                'expiresIn' => 3600,
                 'user' => [
                     'id' => $id,
                     'username' => (string) $user['username'],

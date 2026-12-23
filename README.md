@@ -320,7 +320,7 @@ return [
 | `POST` | `/feedback` | 提交用户反馈 |
 | `GET` | `/users/{id}` | 用户详情 |
 | `GET` | `/admin/login` | 基于 MyTSA 的管理员登录界面（已登录时跳转 `/admin`） |
-| `POST` | `/admin/login` | 登录认证（校验 `user` 表密码，写入 Session 并返回令牌） |
+| `POST` | `/admin/login` | 登录认证（校验 `user` 表密码并写入 PHP Session） |
 | `POST` | `/admin/logout` | 退出登录并清空 Session |
 | `GET` | `/admin` | 基于 MyTSA 的 iframe 后台管理面板（需登录） |
 | `GET` | `/admin/me` | 当前登录状态校验（未登录返回 401） |
@@ -331,7 +331,7 @@ return [
 | `POST` | `/admin/users/delete/{id}` | 删除用户 |
 | `GET` | `/thumb/{path*}` | 按需生成图片缩略图 |
 
-默认管理员账号为 `admin / admin123`，密码以 `password_hash()` 哈希存储在 `user` 表；部署到生产环境后请及时修改。登录状态通过 PHP Session 维持，后台页面与用户管理接口均需登录后访问。
+默认管理员账号为 `admin / admin123`，密码以 `password_hash()` 哈希存储在 `user` 表；部署到生产环境后请及时修改。登录采用纯 Session 模式（不签发 token），登录状态通过 PHP Session 维持，后台页面与用户管理接口均需登录后访问。
 
 ## 缩略图
 

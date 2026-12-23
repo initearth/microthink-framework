@@ -29,7 +29,7 @@ final class Index
 
         return $this->view->render('admin/index', [
             'siteName' => (string) ($site['site_name'] ?? 'microthink-framework'),
-            'config' => require dirname(__DIR__, 3) . '/config/init.php',
+            'config' => config('init'),
         ]);
     }
 
@@ -54,6 +54,6 @@ final class Index
 
     public function menu(): array
     {
-        return require dirname(__DIR__, 3) . '/config/menu.php';
+        return config('menu');
     }
 }

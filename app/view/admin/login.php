@@ -150,6 +150,9 @@ $error = isset($error) ? (string) $error : '';
     <script src="component/layui/layui.js"></script>
     <script src="component/axios/axios.min.js"></script>
     <script src="component/request/request.js"></script>
+    <script>
+        window.MYTSA_AUTH_MODE = 'session';
+    </script>
     <script src="theme/request/js/auth.js"></script>
     <script src="theme/request/js/mock-adapter.js"></script>
     <script>

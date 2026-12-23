@@ -191,6 +191,7 @@ $adminConfigJson = json_encode(
     </div>
 
     <script>
+        window.MYTSA_AUTH_MODE = 'session';
         window.MYTSA_MOCK_API = false;
         window.MYTSA_MOCK_DATA_URL = '/theme/admin/api/mock/api.json';
     </script>
