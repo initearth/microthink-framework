@@ -26,7 +26,7 @@
                 <div class="layui-inline">
                     <button type="button" class="layui-btn layui-btn-sm"
                             data-tab-id="31"
-                            data-tab-url="{:url('/admin/feedback/category/create', [], false)}"
+                            data-tab-url="{:url('admin/feedback.category/create', [], false)}"
                             data-tab-title="新增分类">
                         <i class="layui-icon layui-icon-add-1"></i> 新增分类
                     </button>
@@ -43,7 +43,7 @@
 
     <script type="text/html" id="category-ops-tpl">
         <a class="layui-btn layui-btn-xs" data-tab-id="31"
-           data-tab-url="{:url('/admin/feedback/category/create', [], false)}?bid={{= d.bid }}"
+           data-tab-url="{:url('admin/feedback.category/create', [], false)}?bid={{= d.bid }}"
            data-tab-title="编辑分类">编辑</a>
         <button type="button" class="layui-btn layui-btn-danger layui-btn-xs" lay-event="delete">删除</button>
     </script>
@@ -56,11 +56,11 @@
         layui.use(['table', 'jquery'], function () {
             var table = layui.table;
             var $ = layui.jquery;
-            var deleteBase = "{:url('/admin/feedback/category/delete', [], false)}";
+            var deleteBase = "{:url('admin/feedback.category/delete', [], false)}";
 
             var tableIns = table.render({
                 elem: '#category-table',
-                url: "{:url('/admin/feedback/category/items', [], false)}",
+                url: "{:url('admin/feedback.category/items', [], false)}",
                 page: true,
                 limit: 10,
                 cols: [[

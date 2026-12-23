@@ -78,11 +78,11 @@ $isEdit = (int) ($category['id'] ?? 0) > 0;
         layui.use(['form', 'jquery'], function () {
             var form = layui.form;
             var $ = layui.jquery;
-            var listUrl = "{:url('/admin/product/category', [], false)}";
+            var listUrl = "{:url('admin/product/category', [], false)}";
 
             form.on('submit(product-category-save)', function (data) {
                 $.ajax({
-                    url: "{:url('/admin/product/category/save', [], false)}",
+                    url: "{:url('admin/product.category/save', [], false)}",
                     type: 'POST',
                     contentType: 'application/json',
                     data: JSON.stringify(data.field),

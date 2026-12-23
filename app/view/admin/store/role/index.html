@@ -26,7 +26,7 @@
                 <div class="layui-inline">
                     <button type="button" class="layui-btn layui-btn-sm"
                             data-tab-id="71"
-                            data-tab-url="{:url('/admin/store/role/create', [], false)}"
+                            data-tab-url="{:url('admin/store.role/create', [], false)}"
                             data-tab-title="新增角色">
                         <i class="layui-icon layui-icon-add-1"></i> 新增角色
                     </button>
@@ -56,7 +56,7 @@
 
     <script type="text/html" id="role-ops-tpl">
         <a class="layui-btn layui-btn-xs" data-tab-id="71"
-           data-tab-url="{:url('/admin/store/role/create', [], false)}?id={{= d.id }}"
+           data-tab-url="{:url('admin/store.role/create', [], false)}?id={{= d.id }}"
            data-tab-title="编辑角色">编辑</a>
         <button type="button" class="layui-btn layui-btn-danger layui-btn-xs" lay-event="delete">删除</button>
     </script>
@@ -69,7 +69,7 @@
         layui.use(['table', 'jquery', 'util'], function () {
             var table = layui.table;
             var $ = layui.jquery;
-            var deleteBase = "{:url('/admin/store/role/delete', [], false)}";
+            var deleteBase = "{:url('admin/store.role/delete', [], false)}";
 
             function buildWhere() {
                 return {
@@ -80,7 +80,7 @@
 
             var tableIns = table.render({
                 elem: '#role-table',
-                url: "{:url('/admin/store/role/items', [], false)}",
+                url: "{:url('admin/store.role/items', [], false)}",
                 where: buildWhere(),
                 page: true,
                 limit: 10,

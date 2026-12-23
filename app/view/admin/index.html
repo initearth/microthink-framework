@@ -210,11 +210,11 @@
 				var admin = layui.admin;
 				var http = layui.request;
 				var auth = window.MYTSA_AUTH;
-				var configPath = "{:url('/admin/init', [], false)}";
+				var configPath = "{:url('admin/init', [], false)}";
 				var siteScope = window.MYTSA_SITE_SCOPE || 'default';
 
 				function loginUrl() {
-					return "{:url('/admin/login', [], false)}";
+					return "{:url('admin/login', [], false)}";
 				}
 
 				// 任意受控请求 401 时统一清理双凭据并跳转登录
@@ -233,7 +233,7 @@
 				});
 
 				// 进入后台前校验登录状态：token / session / both 均通过 /admin/me 判定
-				http.get("{:url('/admin/me', [], false)}", { meta: { handle401: false } })
+				http.get("{:url('admin/me', [], false)}", { meta: { handle401: false } })
 					.then(function () {
 						admin.render();
 					})
@@ -243,7 +243,7 @@
 					});
 
 				admin.logout(function () {
-					http.post("{:url('/admin/logout', [], false)}")
+					http.post("{:url('admin/logout', [], false)}")
 						.catch(function () {})
 						.then(function () {
 							auth.revoke();

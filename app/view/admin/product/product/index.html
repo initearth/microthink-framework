@@ -26,7 +26,7 @@
                 <div class="layui-inline">
                     <button type="button" class="layui-btn layui-btn-sm"
                             data-tab-id="61"
-                            data-tab-url="{:url('/admin/product/create', [], false)}"
+                            data-tab-url="{:url('admin/product.product/create', [], false)}"
                             data-tab-title="新增商品">
                         <i class="layui-icon layui-icon-add-1"></i> 新增商品
                     </button>
@@ -66,7 +66,7 @@
 
     <script type="text/html" id="product-ops-tpl">
         <a class="layui-btn layui-btn-xs" data-tab-id="61"
-           data-tab-url="{:url('/admin/product/create', [], false)}?id={{= d.id }}"
+           data-tab-url="{:url('admin/product.product/create', [], false)}?id={{= d.id }}"
            data-tab-title="编辑商品">编辑</a>
         <button type="button" class="layui-btn layui-btn-danger layui-btn-xs" lay-event="delete">删除</button>
     </script>
@@ -79,7 +79,7 @@
         layui.use(['table', 'jquery', 'util'], function () {
             var table = layui.table;
             var $ = layui.jquery;
-            var deleteBase = "{:url('/admin/product/delete', [], false)}";
+            var deleteBase = "{:url('admin/product.product/delete', [], false)}";
 
             function buildWhere() {
                 return {
@@ -91,7 +91,7 @@
 
             var tableIns = table.render({
                 elem: '#product-table',
-                url: "{:url('/admin/product/items', [], false)}",
+                url: "{:url('admin/product.product/items', [], false)}",
                 where: buildWhere(),
                 page: true,
                 limit: 10,

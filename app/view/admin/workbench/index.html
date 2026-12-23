@@ -27,7 +27,7 @@
         </div>
         <div class="workbench-hero-actions">
             <a class="layui-btn layui-btn-sm" data-tab-id="10" data-tab-url="{:url('admin/Home/index', [], false)}" data-tab-title="首页">数据概览</a>
-            <a class="layui-btn layui-btn-sm layui-btn-primary" data-tab-id="40" data-tab-url="{:url('/admin/feedback/index', [], false)}" data-tab-title="全部反馈">处理反馈</a>
+            <a class="layui-btn layui-btn-sm layui-btn-primary" data-tab-id="40" data-tab-url="{:url('admin/feedback.feedback/index', [], false)}" data-tab-title="全部反馈">处理反馈</a>
         </div>
     </div>
 
@@ -74,7 +74,7 @@
         <div class="layui-col-md8">
             <div class="layui-card">
                 <div class="layui-card-header workbench-card-header">
-                    <span>最近反馈</span><a data-tab-id="40" data-tab-url="{:url('/admin/feedback/index', [], false)}" data-tab-title="全部反馈">查看全部</a>
+                    <span>最近反馈</span><a data-tab-id="40" data-tab-url="{:url('admin/feedback.feedback/index', [], false)}" data-tab-title="全部反馈">查看全部</a>
                 </div>
                 <div class="layui-card-body">
                     [t:if condition="$recent === []"]
@@ -109,13 +109,13 @@
             <div class="layui-card">
                 <div class="layui-card-header">快捷入口</div>
                 <div class="layui-card-body workbench-shortcuts">
-                    <a class="layui-btn layui-btn-fluid layui-btn-primary" data-tab-id="20" data-tab-url="{:url('/admin/store/user/index', [], false)}" data-tab-title="账号列表">账号列表</a>
-                    <a class="layui-btn layui-btn-fluid layui-btn-primary" data-tab-id="21" data-tab-url="{:url('/admin/store/user/create', [], false)}" data-tab-title="新增账号">新增账号</a>
-                    <a class="layui-btn layui-btn-fluid layui-btn-primary" data-tab-id="70" data-tab-url="{:url('/admin/store/role/index', [], false)}" data-tab-title="角色管理">角色管理</a>
-                    <a class="layui-btn layui-btn-fluid layui-btn-primary" data-tab-id="30" data-tab-url="{:url('/admin/feedback/category/index', [], false)}" data-tab-title="分类列表">分类列表</a>
-                    <a class="layui-btn layui-btn-fluid layui-btn-primary" data-tab-id="31" data-tab-url="{:url('/admin/feedback/category/create', [], false)}" data-tab-title="新增分类">新增分类</a>
-                    <a class="layui-btn layui-btn-fluid layui-btn-primary" data-tab-id="40" data-tab-url="{:url('/admin/feedback/index', [], false)}" data-tab-title="全部反馈">全部反馈</a>
-                    <a class="layui-btn layui-btn-fluid layui-btn-primary" data-tab-id="41" data-tab-url="{:url('/admin/feedback/index', ['haveread' => 0], false)}" data-tab-title="未读反馈">未读反馈</a>
+                    <a class="layui-btn layui-btn-fluid layui-btn-primary" data-tab-id="20" data-tab-url="{:url('admin/store.user/index', [], false)}" data-tab-title="账号列表">账号列表</a>
+                    <a class="layui-btn layui-btn-fluid layui-btn-primary" data-tab-id="21" data-tab-url="{:url('admin/store.user/create', [], false)}" data-tab-title="新增账号">新增账号</a>
+                    <a class="layui-btn layui-btn-fluid layui-btn-primary" data-tab-id="70" data-tab-url="{:url('admin/store.role/index', [], false)}" data-tab-title="角色管理">角色管理</a>
+                    <a class="layui-btn layui-btn-fluid layui-btn-primary" data-tab-id="30" data-tab-url="{:url('admin/feedback.category/index', [], false)}" data-tab-title="分类列表">分类列表</a>
+                    <a class="layui-btn layui-btn-fluid layui-btn-primary" data-tab-id="31" data-tab-url="{:url('admin/feedback.category/create', [], false)}" data-tab-title="新增分类">新增分类</a>
+                    <a class="layui-btn layui-btn-fluid layui-btn-primary" data-tab-id="40" data-tab-url="{:url('admin/feedback.feedback/index', [], false)}" data-tab-title="全部反馈">全部反馈</a>
+                    <a class="layui-btn layui-btn-fluid layui-btn-primary" data-tab-id="41" data-tab-url="{:url('admin/feedback.feedback/index', ['haveread' => 0], false)}" data-tab-title="未读反馈">未读反馈</a>
                 </div>
             </div>
             <div class="layui-card">

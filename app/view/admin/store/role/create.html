@@ -146,7 +146,7 @@ $isEdit = (int) ($role['id'] ?? 0) > 0;
         layui.use(['form', 'jquery'], function () {
             var form = layui.form;
             var $ = layui.jquery;
-            var listUrl = "{:url('/admin/store/role/index', [], false)}";
+            var listUrl = "{:url('admin/store.role/index', [], false)}";
 
             form.on('submit(role-save)', function (data) {
                 var ruleIds = [];
@@ -156,7 +156,7 @@ $isEdit = (int) ($role['id'] ?? 0) > 0;
                 data.field.rule_ids = ruleIds;
 
                 $.ajax({
-                    url: "{:url('/admin/store/role/save', [], false)}",
+                    url: "{:url('admin/store.role/save', [], false)}",
                     type: 'POST',
                     contentType: 'application/json',
                     data: JSON.stringify(data.field),

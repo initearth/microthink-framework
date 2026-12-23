@@ -9,7 +9,7 @@ layui.use(['table', 'form', 'layer', 'util', 'jquery'], function () {
 
     table.render({
         elem: '#user-table',
-        url: '/admin/store/user/items',
+        url: '/admin/store.user/items',
         page: true,
         limit: 10,
         limits: [10, 20, 50],
@@ -95,7 +95,7 @@ layui.use(['table', 'form', 'layer', 'util', 'jquery'], function () {
         var $btn = $(data.elem).prop('disabled', true).addClass('layui-btn-disabled');
 
         $.ajax({
-            url: '/admin/store/user/save',
+            url: '/admin/store.user/save',
             type: 'POST',
             contentType: 'application/json',
             data: JSON.stringify(data.field),
@@ -134,7 +134,7 @@ layui.use(['table', 'form', 'layer', 'util', 'jquery'], function () {
         if (obj.event === 'delete') {
             layer.confirm('确定删除用户「' + data.username + '」吗？', { icon: 3, title: '删除确认' }, function (confirmIndex) {
                 $.ajax({
-                    url: '/admin/store/user/delete/' + data.id,
+                    url: '/admin/store.user/delete/' + data.id,
                     type: 'POST',
                     success: function (res) {
                         if (res && res.ok) {

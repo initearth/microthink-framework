@@ -35,11 +35,11 @@ return [
         'children' => [
             [
                 'id' => '20',
-                'title' => '账号列表',
+                'title' => '用户列表',
                 'icon' => 'layui-icon layui-icon-list',
                 'type' => 1,
                 'openType' => '_iframe',
-                'href' => url('/admin/store/user/index', [], false),
+                'href' => url('admin/store.user/index', [], false),
             ],
             [
                 'id' => '70',
@@ -47,13 +47,13 @@ return [
                 'icon' => 'layui-icon layui-icon-user',
                 'type' => 1,
                 'openType' => '_iframe',
-                'href' => url('/admin/store/role/index', [], false),
+                'href' => url('admin/store.role/index', [], false),
             ],
         ],
     ],
     [
         'id' => '3',
-        'title' => '分类管理',
+        'title' => '反馈分类',
         'icon' => 'layui-icon layui-icon-tree',
         'type' => 0,
         'children' => [
@@ -63,7 +63,7 @@ return [
                 'icon' => 'layui-icon layui-icon-list',
                 'type' => 1,
                 'openType' => '_iframe',
-                'href' => url('/admin/feedback/category/index', [], false),
+                'href' => url('admin/feedback.category/index', [], false),
             ]
         ],
     ],
@@ -79,7 +79,7 @@ return [
                 'icon' => 'layui-icon layui-icon-list',
                 'type' => 1,
                 'openType' => '_iframe',
-                'href' => url('/admin/feedback/index', [], false),
+                'href' => url('admin/feedback.feedback/index', [], false),
             ],
             [
                 'id' => '41',
@@ -87,7 +87,7 @@ return [
                 'icon' => 'layui-icon layui-icon-read',
                 'type' => 1,
                 'openType' => '_iframe',
-                'href' => url('/admin/feedback/index', ['haveread' => 0], false),
+                'href' => url('admin/feedback.feedback/index', ['haveread' => 0], false),
             ],
             [
                 'id' => '42',
@@ -95,13 +95,13 @@ return [
                 'icon' => 'layui-icon layui-icon-survey',
                 'type' => 1,
                 'openType' => '_iframe',
-                'href' => url('/admin/feedback/index', ['haveread' => 1], false),
+                'href' => url('admin/feedback.feedback/index', ['haveread' => 1], false),
             ],
         ],
     ],
     [
         'id' => '5',
-        'title' => '商品分类',
+        'title' => '商品管理',
         'icon' => 'layui-icon layui-icon-component',
         'type' => 0,
         'children' => [
@@ -111,23 +111,15 @@ return [
                 'icon' => 'layui-icon layui-icon-list',
                 'type' => 1,
                 'openType' => '_iframe',
-                'href' => url('/admin/product/category/index', [], false),
+                'href' => url('admin/product.category/index', [], false),
             ],
-        ],
-    ],
-    [
-        'id' => '6',
-        'title' => '商品管理',
-        'icon' => 'layui-icon layui-icon-cart',
-        'type' => 0,
-        'children' => [
             [
-                'id' => '60',
+                'id' => '51',
                 'title' => '商品列表',
                 'icon' => 'layui-icon layui-icon-list',
                 'type' => 1,
                 'openType' => '_iframe',
-                'href' => url('/admin/product/index', [], false),
+                'href' => url('admin/product.product/index', [], false),
             ],
         ],
     ],

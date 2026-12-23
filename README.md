@@ -335,18 +335,43 @@ return [
     'GET /admin/init' => [AdminInit::class, 'index'],
     'GET /admin/me' => [AdminIndex::class, 'me'],
     'GET /admin/menu' => [AdminIndex::class, 'menu'],
-    'GET /admin/store/user/index' => [AdminStoreUser::class, 'index'],
-    'GET /admin/store/user/create' => [AdminStoreUser::class, 'create'],
-    'GET /admin/store/user/items' => [AdminStoreUser::class, 'items'],
-    'POST /admin/store/user/save' => [AdminStoreUser::class, 'save'],
-    'POST /admin/store/user/delete/{id}' => [AdminStoreUser::class, 'delete'],
-    'GET /admin/store/role/index' => [AdminStoreRole::class, 'index'],
-    'GET /admin/store/role/create' => [AdminStoreRole::class, 'create'],
-    'GET /admin/store/role/items' => [AdminStoreRole::class, 'items'],
-    'POST /admin/store/role/save' => [AdminStoreRole::class, 'save'],
-    'POST /admin/store/role/delete/{id}' => [AdminStoreRole::class, 'delete'],
+    'GET /admin/menu/index' => [AdminMenu::class, 'index'],
+    'GET /admin/Home/index' => [AdminHome::class, 'index'],
+    'GET /admin/Workbench/index' => [AdminWorkbench::class, 'index'],
+    'GET /admin/store.user/index' => [AdminStoreUser::class, 'index'],
+    'GET /admin/store.user/create' => [AdminStoreUser::class, 'create'],
+    'GET /admin/store.user/items' => [AdminStoreUser::class, 'items'],
+    'POST /admin/store.user/save' => [AdminStoreUser::class, 'save'],
+    'POST /admin/store.user/delete/{id}' => [AdminStoreUser::class, 'delete'],
+    'GET /admin/store.role/index' => [AdminStoreRole::class, 'index'],
+    'GET /admin/store.role/create' => [AdminStoreRole::class, 'create'],
+    'GET /admin/store.role/items' => [AdminStoreRole::class, 'items'],
+    'POST /admin/store.role/save' => [AdminStoreRole::class, 'save'],
+    'POST /admin/store.role/delete/{id}' => [AdminStoreRole::class, 'delete'],
+    'GET /admin/feedback.category/index' => [AdminCategories::class, 'index'],
+    'GET /admin/feedback.category/create' => [AdminCategories::class, 'create'],
+    'GET /admin/feedback.category/items' => [AdminCategories::class, 'items'],
+    'POST /admin/feedback.category/save' => [AdminCategories::class, 'save'],
+    'POST /admin/feedback.category/delete/{bid}' => [AdminCategories::class, 'delete'],
+    'GET /admin/feedback.feedback/index' => [AdminFeedbacks::class, 'index'],
+    'GET /admin/feedback.feedback/items' => [AdminFeedbacks::class, 'items'],
+    'GET /admin/feedback.feedback/detail/{id}' => [AdminFeedbacks::class, 'detail'],
+    'POST /admin/feedback.feedback/read/{id}' => [AdminFeedbacks::class, 'read'],
+    'POST /admin/feedback.feedback/delete/{id}' => [AdminFeedbacks::class, 'delete'],
+    'GET /admin/product.category/index' => [AdminProductCategories::class, 'index'],
+    'GET /admin/product.category/create' => [AdminProductCategories::class, 'create'],
+    'GET /admin/product.category/items' => [AdminProductCategories::class, 'items'],
+    'POST /admin/product.category/save' => [AdminProductCategories::class, 'save'],
+    'POST /admin/product.category/delete/{id}' => [AdminProductCategories::class, 'delete'],
+    'GET /admin/product.product/index' => [AdminProducts::class, 'index'],
+    'GET /admin/product.product/create' => [AdminProducts::class, 'create'],
+    'GET /admin/product.product/items' => [AdminProducts::class, 'items'],
+    'POST /admin/product.product/save' => [AdminProducts::class, 'save'],
+    'POST /admin/product.product/delete/{id}' => [AdminProducts::class, 'delete'],
 ];
 ```
+
+后台模块采用点号分级地址 `admin/<分组>.<控制器>/<方法>`，与 `config/menu.php` 及 `app/controller/admin/<分组>/<控制器>.php`、`app/view/admin/<分组>/<控制器>/<方法>.html` 一一对应。
 
 当前示例路由：
 
@@ -357,6 +382,7 @@ return [
 | `GET` | `/docs/template` | 原生 PHP 模板与灵动标签示例 |
 | `POST` | `/feedback` | 提交用户反馈 |
 | `GET` | `/users/{id}` | 用户详情 |
+| `GET` | `/thumb/{path*}` | 按需生成图片缩略图 |
 | `GET` | `/admin/login` | 基于 MyTSA 的管理员登录界面（已登录时跳转 `/admin`） |
 | `POST` | `/admin/login` | 登录认证（校验 `store_user` 表密码并写入 PHP Session） |
 | `POST` | `/admin/logout` | 退出登录并清空 Session |
@@ -364,17 +390,39 @@ return [
 | `GET` | `/admin/init` | 后台面板初始化配置（来自 `config('init')`，需登录） |
 | `GET` | `/admin/me` | 当前登录状态校验（未登录返回 401） |
 | `GET` | `/admin/menu` | 后台侧边栏菜单数据 |
-| `GET` | `/admin/store/user/index` | 子站点账号管理界面 |
-| `GET` | `/admin/store/user/create` | 新增或编辑账号界面 |
-| `GET` | `/admin/store/user/items` | 账号列表接口（分页与搜索） |
-| `POST` | `/admin/store/user/save` | 新增或保存账号 |
-| `POST` | `/admin/store/user/delete/{id}` | 软删除账号 |
-| `GET` | `/admin/store/role/index` | 角色管理界面 |
-| `GET` | `/admin/store/role/create` | 新增或编辑角色界面 |
-| `GET` | `/admin/store/role/items` | 角色列表接口（分页与搜索） |
-| `POST` | `/admin/store/role/save` | 新增或保存角色（含权限规则） |
-| `POST` | `/admin/store/role/delete/{id}` | 删除角色 |
-| `GET` | `/thumb/{path*}` | 按需生成图片缩略图 |
+| `GET` | `/admin/menu/index` | 后台菜单数据接口（来自 `config('menu')`） |
+| `GET` | `/admin/Home/index` | 首页（数据概览） |
+| `GET` | `/admin/Workbench/index` | 工作台 |
+| `GET` | `/admin/store.user/index` | 用户列表界面 |
+| `GET` | `/admin/store.user/create` | 新增或编辑账号界面 |
+| `GET` | `/admin/store.user/items` | 账号列表接口（分页与搜索） |
+| `POST` | `/admin/store.user/save` | 新增或保存账号 |
+| `POST` | `/admin/store.user/delete/{id}` | 软删除账号 |
+| `GET` | `/admin/store.role/index` | 角色管理界面 |
+| `GET` | `/admin/store.role/create` | 新增或编辑角色界面 |
+| `GET` | `/admin/store.role/items` | 角色列表接口（分页与搜索） |
+| `POST` | `/admin/store.role/save` | 新增或保存角色（含权限规则） |
+| `POST` | `/admin/store.role/delete/{id}` | 删除角色 |
+| `GET` | `/admin/feedback.category/index` | 反馈分类列表界面 |
+| `GET` | `/admin/feedback.category/create` | 新增或编辑反馈分类界面 |
+| `GET` | `/admin/feedback.category/items` | 反馈分类列表接口 |
+| `POST` | `/admin/feedback.category/save` | 新增或保存反馈分类 |
+| `POST` | `/admin/feedback.category/delete/{bid}` | 删除反馈分类 |
+| `GET` | `/admin/feedback.feedback/index` | 反馈列表界面（支持 `haveread` 筛选） |
+| `GET` | `/admin/feedback.feedback/items` | 反馈列表接口 |
+| `GET` | `/admin/feedback.feedback/detail/{id}` | 反馈详情 |
+| `POST` | `/admin/feedback.feedback/read/{id}` | 切换反馈已读状态 |
+| `POST` | `/admin/feedback.feedback/delete/{id}` | 删除反馈 |
+| `GET` | `/admin/product.category/index` | 商品分类列表界面 |
+| `GET` | `/admin/product.category/create` | 新增或编辑商品分类界面 |
+| `GET` | `/admin/product.category/items` | 商品分类列表接口 |
+| `POST` | `/admin/product.category/save` | 新增或保存商品分类 |
+| `POST` | `/admin/product.category/delete/{id}` | 删除商品分类 |
+| `GET` | `/admin/product.product/index` | 商品列表界面 |
+| `GET` | `/admin/product.product/create` | 新增或编辑商品界面 |
+| `GET` | `/admin/product.product/items` | 商品列表接口 |
+| `POST` | `/admin/product.product/save` | 新增或保存商品 |
+| `POST` | `/admin/product.product/delete/{id}` | 删除商品 |
 
 默认管理员账号为 `admin / admin`，密码以 `password_hash()` 哈希存储在 `store_user` 表；部署到生产环境后请及时修改。登录采用纯 Session 模式（不签发 token），登录状态通过 PHP Session 维持，后台页面与账号管理接口均需登录后访问。
 

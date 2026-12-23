@@ -139,11 +139,11 @@ $isEdit = (int) ($user['id'] ?? 0) > 0;
         layui.use(['form', 'jquery'], function () {
             var form = layui.form;
             var $ = layui.jquery;
-            var listUrl = "{:url('/admin/store/user/index', [], false)}";
+            var listUrl = "{:url('admin/store.user/index', [], false)}";
 
             form.on('submit(user-create-save)', function (data) {
                 $.ajax({
-                    url: "{:url('/admin/store/user/save', [], false)}",
+                    url: "{:url('admin/store.user/save', [], false)}",
                     type: 'POST',
                     contentType: 'application/json',
                     data: JSON.stringify(data.field),
