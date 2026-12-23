@@ -8,7 +8,7 @@ if (!isset($siteName)) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>用户管理 - <?= e($siteName) ?></title>
+    <title>用户管理 - [!--siteName--]</title>
     <link rel="stylesheet" href="/theme/ui/layui/css/layui.css">
     <link rel="stylesheet" href="/theme/admin/user/css/index.css">
 </head>
@@ -19,7 +19,7 @@ if (!isset($siteName)) {
             <li class="layui-nav-item">
                 <a class="user-brand" href="/">
                     <span class="user-brand-mark">m</span>
-                    <span><?= e($siteName) ?></span>
+                    <span>[!--siteName--]</span>
                 </a>
             </li>
         </ul>
@@ -164,7 +164,7 @@ if (!isset($siteName)) {
 </form>
 
 <footer class="user-footer">
-    <div class="layui-container"><?= e($siteName) ?> · 用户管理</div>
+    <div class="layui-container">[!--siteName--] · 用户管理</div>
 </footer>
 
 <script src="/theme/ui/layui/layui.js"></script>

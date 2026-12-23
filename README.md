@@ -670,7 +670,15 @@ $feedbacks = db()->query('SELECT * FROM feedback ORDER BY id DESC');
 return view('index', ['feedbacks' => $feedbacks]);
 ```
 
-模板中输出变量：
+模板中输出变量，可使用帝国 CMS 风格的字段占位符：
+
+```text
+[!--siteName--]            输出视图变量并自动 HTML 转义
+[!--!content--]            原样输出视图变量（仅用于可信 HTML）
+{:url('/admin/init')}      调用 PHP 函数并输出返回值（ThinkPHP 风格）
+```
+
+也仍可直接使用原生 PHP：
 
 ```php
 <?= e($feedback['title']) ?>
@@ -710,7 +718,7 @@ return view('index', ['feedbacks' => $feedbacks]);
 | `[!--index--]` | 当前下标，从 0 开始 |
 | `[!--total--]` | 总记录数 |
 
-字段占位符采用帝国 CMS 风格的 `[!--字段名--]` 语法，字段名与 SQL 查询结果的列名对应。
+字段占位符采用帝国 CMS 风格的 `[!--字段名--]` 语法：在循环标签内对应查询结果的列名，在普通模板中对应视图变量名（如 `[!--siteName--]`）。
 
 示例：
 

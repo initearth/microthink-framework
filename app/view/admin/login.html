@@ -12,7 +12,7 @@ $error = isset($error) ? (string) $error : '';
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
     <meta name="theme-color" content="#16b8aa" />
     <base href="/theme/admin/" />
-    <title>登录 - <?= e($siteName) ?></title>
+    <title>登录 - [!--siteName--]</title>
     <link rel="stylesheet" href="component/layui/css/layui.css" />
     <link rel="stylesheet" href="theme/login/css/login.css" />
 </head>
@@ -43,11 +43,11 @@ $error = isset($error) ? (string) $error : '';
                         <img
                             class="brand-logo-image"
                             src="theme/login/images/logo.webp"
-                            alt="<?= e($siteName) ?>"
+                            alt="[!--siteName--]"
                             decoding="async"
                         />
                     </div>
-                    <span><?= e($siteName) ?></span>
+                    <span>[!--siteName--]</span>
                 </div>
                 <div class="intro-copy">
                     <h1>
@@ -63,7 +63,7 @@ $error = isset($error) ? (string) $error : '';
                         <span>Theme Sync</span>
                     </div>
                 </div>
-                <div class="intro-footer">© 2026 <?= e($siteName) ?></div>
+                <div class="intro-footer">© 2026 [!--siteName--]</div>
             </div>
             <div class="login-panel layui-col-sm6 layui-col-xs12">
                 <div class="form-box">
@@ -121,7 +121,7 @@ $error = isset($error) ? (string) $error : '';
                             id="login-alert"
                             role="alert"
                             aria-live="polite"
-                        ><?= e($error) ?></div>
+                        >[!--error--]</div>
                         <button
                             type="button"
                             lay-submit

@@ -71,37 +71,48 @@ final class View
 
     private function compileTags(string $source): string
     {
-        $source = preg_replace_callback(
-            '/\[t:loopr=\{\s*\$([A-Za-z_][A-Za-z0-9_]*)\s*\}\](.*?)\[\/t:loopr\]/s',
-            static function (array $matches): string {
-                $name = $matches[1];
-
-                return '<?= loopr(is_array($' . $name . ') ? $' . $name . ' : [], '
-                    . var_export($matches[2], true) . ') ?>';
-            },
-            $source
-        ) ?? $source;
-
         return preg_replace_callback(
-            '/\[t:loop\s+sql="(.*?)"(?:\s+bind(?:ings)?="(.*?)")?\s*\](.*?)\[\/t:loop\]/s',
+            '/\[t:loopr=\{\s*\$([A-Za-z_][A-Za-z0-9_]*)\s*\}\](.*?)\[\/t:loopr\]'
+            . '|\[t:loop\s+sql="(.*?)"(?:\s+bind(?:ings)?="(.*?)")?\s*\](.*?)\[\/t:loop\]'
+            . '|\[!--(!?)([A-Za-z_][A-Za-z0-9_]*)--\]'
+            . '|\{:([A-Za-z_][A-Za-z0-9_]*\s*\([^()]*\))\}/s',
             static function (array $matches): string {
-                $sql = $matches[1];
-                $rawBindings = $matches[2] ?? '';
-                $body = $matches[3];
-                $bindings = [];
+                if ($matches[1] !== '') {
+                    $name = $matches[1];
 
-                if (trim($rawBindings) !== '') {
-                    foreach (explode(',', $rawBindings) as $value) {
-                        $value = trim($value);
-                        $bindings[] = is_numeric($value) ? (int) $value : $value;
-                    }
+                    return '<?= loopr(is_array($' . $name . ') ? $' . $name . ' : [], '
+                        . var_export($matches[2], true) . ') ?>';
                 }
 
-                return '<?= loop('
-                    . var_export($sql, true) . ', '
-                    . var_export($bindings, true) . ', '
-                    . var_export($body, true)
-                    . ') ?>';
+                if ($matches[3] !== '') {
+                    $sql = $matches[3];
+                    $rawBindings = $matches[4] ?? '';
+                    $body = $matches[5];
+                    $bindings = [];
+
+                    if (trim($rawBindings) !== '') {
+                        foreach (explode(',', $rawBindings) as $value) {
+                            $value = trim($value);
+                            $bindings[] = is_numeric($value) ? (int) $value : $value;
+                        }
+                    }
+
+                    return '<?= loop('
+                        . var_export($sql, true) . ', '
+                        . var_export($bindings, true) . ', '
+                        . var_export($body, true)
+                        . ') ?>';
+                }
+
+                if ($matches[7] !== '') {
+                    $name = $matches[7];
+
+                    return $matches[6] === ''
+                        ? '<?= e($' . $name . " ?? '') ?>"
+                        : '<?= $' . $name . " ?? '' ?>";
+                }
+
+                return '<?= ' . $matches[8] . ' ?>';
             },
             $source
         ) ?? $source;

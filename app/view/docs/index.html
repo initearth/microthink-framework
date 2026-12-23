@@ -11,6 +11,8 @@ if (!isset($tables) || !is_array($tables)) {
 
 $tagOpen = '[' . 't:loop';
 $tagClose = '[/' . 't:loop]';
+$fieldOpen = '[' . '!--';
+$fieldClose = '--' . ']';
 ?>
 <!doctype html>
 <html lang="zh-CN">
@@ -101,9 +103,9 @@ $tagClose = '[/' . 't:loop]';
                                 : (is_string($handler) ? $handler : 'Closure');
                             ?>
                             <tr>
-                                <td><span class="layui-badge layui-bg-blue"><?= e($method) ?></span></td>
-                                <td><code><?= e($path) ?></code></td>
-                                <td><code><?= e($target) ?></code></td>
+                                <td><span class="layui-badge layui-bg-blue">[!--method--]</span></td>
+                                <td><code>[!--path--]</code></td>
+                                <td><code>[!--target--]</code></td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>
@@ -125,8 +127,8 @@ $tagClose = '[/' . 't:loop]';
                         <tbody>
                         <?php foreach ($configFiles as $file): ?>
                             <tr>
-                                <td><code>config/<?= e($file) ?>.php</code></td>
-                                <td><code>config('<?= e($file) ?>')</code></td>
+                                <td><code>config/[!--file--].php</code></td>
+                                <td><code>config('[!--file--]')</code></td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>
@@ -144,7 +146,7 @@ $tagClose = '[/' . 't:loop]';
                     <?php else: ?>
                         <div class="docs-badges">
                             <?php foreach ($tables as $table): ?>
-                                <span class="layui-badge layui-bg-green"><?= e($table) ?></span>
+                                <span class="layui-badge layui-bg-green">[!--table--]</span>
                             <?php endforeach; ?>
                         </div>
                         <p class="docs-hint">全部数据访问统一通过 <code>db()-&gt;query($sql, $bindings)</code> 执行参数化 SQL。</p>
@@ -188,11 +190,11 @@ $tagClose = '[/' . 't:loop]';
             <div class="layui-card docs-card" id="tags">
                 <div class="layui-card-header"><i class="layui-icon layui-icon-template-1"></i> 灵动标签</div>
                 <div class="layui-card-body">
-                    <p>模板中可直接写 SQL 并循环输出，字段占位符采用帝国 CMS 风格 <code>[!--字段--]</code>：</p>
+                    <p>模板中可直接写 SQL 并循环输出，字段占位符采用帝国 CMS 风格 <code><?= e($fieldOpen . '字段' . $fieldClose) ?></code>：</p>
                     <pre><code><?= e($tagOpen . ' sql="SELECT id, title FROM feedback WHERE haveread = ? ORDER BY id DESC LIMIT ?" bind="0,10"]') . "\n"
-                        . e('<li>[!--i--]. [!--title--]</li>') . "\n"
+                        . e('<li>' . $fieldOpen . 'i' . $fieldClose . '. ' . $fieldOpen . 'title' . $fieldClose . '</li>') . "\n"
                         . e($tagClose) ?></code></pre>
-                    <p class="docs-hint">支持 <code>[!--field--]</code>（转义）、<code>[!--!field--]</code>（原样）、<code>[!--i--]</code>、<code>[!--index--]</code>、<code>[!--total--]</code>。</p>
+                    <p class="docs-hint">支持 <code><?= e($fieldOpen . 'field' . $fieldClose) ?></code>（转义）、<code><?= e($fieldOpen . '!field' . $fieldClose) ?></code>（原样）、<code><?= e($fieldOpen . 'i' . $fieldClose) ?></code>、<code><?= e($fieldOpen . 'index' . $fieldClose) ?></code>、<code><?= e($fieldOpen . 'total' . $fieldClose) ?></code>。</p>
                 </div>
             </div>
         </main>

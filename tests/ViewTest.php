@@ -50,6 +50,26 @@ final class ViewTest extends TestCase
         );
     }
 
+    public function testFieldPlaceholders(): void
+    {
+        file_put_contents($this->dir . '/field.html', '[!--title--] | [!--!title--] | [!--missing--]');
+
+        self::assertSame(
+            '&lt;b&gt;title&lt;/b&gt; | <b>title</b> | ',
+            (new View($this->dir))->render('field', ['title' => '<b>title</b>'])
+        );
+    }
+
+    public function testFunctionCallTag(): void
+    {
+        file_put_contents($this->dir . '/call.html', '{:strtoupper($name)} | {:url("/docs", [], false)}');
+
+        self::assertSame(
+            'MICROTHINK | /docs',
+            (new View($this->dir))->render('call', ['name' => 'microthink'])
+        );
+    }
+
     public function testArrayLoopTag(): void
     {
         file_put_contents(

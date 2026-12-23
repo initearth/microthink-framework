@@ -11,7 +11,7 @@ return [
         'image' => '/theme/admin/theme/admin/images/logo.webp',
     ],
     'menu' => [
-        'data' => '/admin/menu',
+        'data' => "{:url('admin/menu/index'}",
         'method' => 'GET',
         'accordion' => true,
         'collapse' => false,
@@ -25,7 +25,7 @@ return [
         'index' => [
             'id' => '10',
             'type' => '_iframe',
-            'href' => '/theme/admin/iframe/home.html',
+            'href' => "{:url('admin/Home/index'}",
             'title' => '首页',
         ],
     ],

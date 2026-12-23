@@ -5,6 +5,10 @@ if (!isset($feedbacks) || !is_array($feedbacks)) {
 
 $tagOpen = '[' . 't:loop';
 $tagClose = '[/' . 't:loop]';
+$looprOpen = '[' . 't:loopr={$feedbacks}]';
+$looprClose = '[/' . 't:loopr]';
+$fieldOpen = '[' . '!--';
+$fieldClose = '--' . ']';
 ?>
 <!doctype html>
 <html lang="zh-CN">
@@ -45,6 +49,7 @@ $tagClose = '[/' . 't:loop]';
                 <div class="layui-card-body">
                     <ul class="docs-menu">
                         <li><a href="#php-template">原生 PHP 模板</a></li>
+                        <li><a href="#field-placeholder">字段占位符</a></li>
                         <li><a href="#t-loop">灵动标签</a></li>
                         <li><a href="#think-var">全局 $think</a></li>
                     </ul>
@@ -74,6 +79,15 @@ $tagClose = '[/' . 't:loop]';
                 </div>
             </div>
 
+            <div class="layui-card docs-card" id="field-placeholder">
+                <div class="layui-card-header"><i class="layui-icon layui-icon-template"></i> 字段占位符</div>
+                <div class="layui-card-body">
+                    <p>模板中可直接用 <code><?= e($fieldOpen . 'title' . $fieldClose) ?></code> 输出视图变量（自动 HTML 转义），用 <code><?= e($fieldOpen . '!title' . $fieldClose) ?></code> 原样输出：</p>
+                    <pre><code><?= e('标题：' . $fieldOpen . 'title' . $fieldClose) . "\n"
+                        . e('内容：' . $fieldOpen . '!content' . $fieldClose) ?></code></pre>
+                </div>
+            </div>
+
             <div class="layui-card docs-card" id="t-loop">
                 <div class="layui-card-header"><i class="layui-icon layui-icon-list"></i> 灵动标签 [t:loop]</div>
                 <div class="layui-card-body">
@@ -84,8 +98,12 @@ $tagClose = '[/' . 't:loop]';
                         [/t:loop]
                     </ul>
                     <pre><code><?= e($tagOpen . ' sql="SELECT bid, bname FROM category ORDER BY bid ASC"]') . "\n"
-                        . e('<li>[!--i--]. [!--bname--]（bid=[!--bid--]）</li>') . "\n"
+                        . e('<li>' . $fieldOpen . 'i' . $fieldClose . '. ' . $fieldOpen . 'bname' . $fieldClose . '（bid=' . $fieldOpen . 'bid' . $fieldClose . '）</li>') . "\n"
                         . e($tagClose) ?></code></pre>
+                    <p>也可直接循环已查询的数组变量：</p>
+                    <pre><code><?= e($looprOpen) . "\n"
+                        . e('<li>' . $fieldOpen . 'i' . $fieldClose . '. ' . $fieldOpen . 'title' . $fieldClose . '</li>') . "\n"
+                        . e($looprClose) ?></code></pre>
                 </div>
             </div>
 
