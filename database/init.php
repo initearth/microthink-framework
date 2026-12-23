@@ -12,7 +12,7 @@ if (!is_file($autoload)) {
 require $autoload;
 
 $root = dirname(__DIR__);
-$dbConfig = require $root . '/config/db.php';
+$dbConfig = require $root . '/config/database.php';
 $driver = strtolower((string) ($dbConfig['driver'] ?? 'sqlite'));
 
 $extension = $driver === 'mysql' ? 'pdo_mysql' : 'pdo_sqlite';

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use app\controller\Index;
 use app\controller\install\Install;
 use app\controller\Admin;
+use app\controller\docs\Docs;
 use app\controller\Thumbnail;
 
 return [
@@ -14,6 +15,7 @@ return [
 
     'GET /' => [Index::class, 'index'],
     'GET /page' => [Index::class, 'page'],
+    'GET /docs' => [Docs::class, 'index'],
 
     'GET /thumb/{path*}' => [Thumbnail::class, 'show'],
 

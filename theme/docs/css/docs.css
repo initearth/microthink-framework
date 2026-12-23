@@ -1,0 +1,157 @@
+.docs-body {
+    background: #f5f7f9;
+    color: #232323;
+}
+
+.docs-header {
+    background: #fff;
+    border-bottom: 1px solid #e9eef2;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .03);
+}
+
+.docs-nav-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.docs-nav,
+.docs-nav .layui-nav-item > a {
+    background: transparent !important;
+    color: #333 !important;
+}
+
+.docs-nav .layui-nav-item.layui-this > a,
+.docs-nav .layui-nav-item > a:hover {
+    color: #009688 !important;
+}
+
+.docs-nav .layui-nav-bar {
+    background: #009688 !important;
+}
+
+.docs-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.docs-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #009688;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.docs-main {
+    margin-top: 24px;
+    margin-bottom: 32px;
+}
+
+.docs-card {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, .05);
+    margin-bottom: 20px;
+    scroll-margin-top: 20px;
+}
+
+.docs-card .layui-card-header .layui-icon {
+    margin-right: 6px;
+    color: #009688;
+}
+
+.docs-sidebar {
+    position: sticky;
+    top: 20px;
+}
+
+.docs-menu {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.docs-menu li a {
+    display: block;
+    padding: 9px 12px;
+    border-radius: 4px;
+    color: #444;
+    font-size: 14px;
+}
+
+.docs-menu li a:hover {
+    background: #f0f9f8;
+    color: #009688;
+}
+
+.docs-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0;
+}
+
+.docs-badges .layui-badge {
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+.docs-card code {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #f2f4f5;
+    color: #c7254e;
+}
+
+.docs-card pre {
+    margin: 12px 0;
+    padding: 14px 16px;
+    background: #f7f8f9;
+    border: 1px solid #e9eef2;
+    border-radius: 6px;
+    overflow-x: auto;
+}
+
+.docs-card pre code {
+    padding: 0;
+    background: transparent;
+    color: #333;
+    line-height: 1.7;
+}
+
+.docs-hint,
+.docs-empty {
+    margin: 12px 0 0;
+    color: #888;
+    font-size: 13px;
+}
+
+.docs-footer {
+    padding: 20px 0;
+    background: #fff;
+    border-top: 1px solid #e9eef2;
+    color: #888;
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .docs-nav-wrap {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .docs-sidebar {
+        position: static;
+    }
+}

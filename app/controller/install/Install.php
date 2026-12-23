@@ -172,7 +172,7 @@ final class Install
     private function checks(): array
     {
         $configWritable = is_writable($this->root . '/config/app.php')
-            && is_writable($this->root . '/config/db.php');
+            && is_writable($this->root . '/config/database.php');
         $databaseDir = $this->root . '/database';
         $databaseWritable = is_dir($databaseDir) ? is_writable($databaseDir) : is_writable($this->root);
         $driverReady = extension_loaded('pdo_sqlite') || extension_loaded('pdo_mysql');
@@ -288,7 +288,7 @@ final class Install
 
     private function writeConfig(array $dbConfig): void
     {
-        $dbPath = $this->root . '/config/db.php';
+        $dbPath = $this->root . '/config/database.php';
         $content = "<?php\n\ndeclare(strict_types=1);\n\nreturn [\n";
 
         foreach ($this->dbLines($dbConfig) as $line) {
@@ -298,7 +298,7 @@ final class Install
         $content .= "];\n";
 
         if (file_put_contents($dbPath, $content) === false) {
-            throw new RuntimeException('无法写入 config/db.php');
+            throw new RuntimeException('无法写入 config/database.php');
         }
 
         $appPath = $this->root . '/config/app.php';

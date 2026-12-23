@@ -38,6 +38,8 @@ microthink-framework/
 │  ├─ admin/
 │  │  ├─ css/login.css
 │  │  └─ js/login.js
+│  ├─ docs/
+│  │  └─ css/docs.css
 │  ├─ editor/
 │  ├─ index/
 │  │  ├─ css/index.css
@@ -49,8 +51,9 @@ microthink-framework/
 ├─ tests/
 ├─ config/
 │  ├─ app.php
-│  ├─ db.php
+│  ├─ database.php
 │  ├─ install.php
+│  ├─ middleware.php
 │  ├─ thumb.php
 │  └─ view.php
 ├─ route/
@@ -58,6 +61,8 @@ microthink-framework/
 ├─ app/
 │  ├─ common.php
 │  ├─ controller/
+│  │  ├─ docs/
+│  │  │  └─ Docs.php
 │  │  ├─ install/
 │  │  │  └─ Install.php
 │  │  ├─ Index.php
@@ -67,6 +72,8 @@ microthink-framework/
 │     ├─ index.php
 │     ├─ admin/
 │     │  └─ login.php
+│     ├─ docs/
+│     │  └─ index.php
 │     └─ install/
 │        ├─ index.php
 │        └─ complete.php
@@ -148,7 +155,7 @@ GitHub Actions 会在 push 和 pull request 时自动执行同一命令。
 - 检查 PHP 版本、PDO、JSON、数据库驱动、目录权限和 SQL 文件
 - 选择 SQLite 或 MySQL
 - 根据驱动导入 `schema.sql` 或 `schema.mysql.sql`
-- 自动写入 `config/db.php`，并将 `config/app.php` 的 `debug` 强制关闭
+- 自动写入 `config/database.php`，并将 `config/app.php` 的 `debug` 强制关闭
 - 创建 `database/install.lock` 防止重复安装
 - 默认仅允许 `127.0.0.1` / `::1` 访问安装向导，并校验随机安装令牌
 - 安装过程中只替换 `db` 配置段并强制关闭 `debug`，保留其余配置
@@ -180,10 +187,10 @@ http://127.0.0.1:8000/install
 database/app.sqlite
 ```
 
-切换到 MySQL 时，在 `config/db.php` 中修改配置：
+切换到 MySQL 时，在 `config/database.php` 中修改配置：
 
 ```php
-'db' => [
+return [
     'driver' => 'mysql',
     'host' => '127.0.0.1',
     'port' => 3306,
@@ -191,7 +198,7 @@ database/app.sqlite
     'username' => 'root',
     'password' => '',
     'charset' => 'utf8mb4',
-],
+];
 ```
 
 MySQL 数据库需要提前创建。
@@ -291,6 +298,7 @@ server {
 ```php
 return [
     'GET /' => [Index::class, 'index'],
+    'GET /docs' => [Docs::class, 'index'],
     'GET /users/{id}' => [Admin::class, 'read'],
     'GET /admin/login' => [Admin::class, 'login'],
     'POST /admin/login' => [Admin::class, 'doLogin'],
@@ -303,6 +311,7 @@ return [
 |---|---|---|
 | `GET` | `/` | 基于 layui 的首页视图（反馈、反馈分类与统计） |
 | `GET` | `/page` | 原生 PHP 模板页面 |
+| `GET` | `/docs` | 基于 layui 的在线开发文档 |
 | `GET` | `/users/{id}` | 用户详情 |
 | `GET` | `/admin/login` | 管理员登录界面（认证尚未实现） |
 | `POST` | `/admin/login` | 登录提交（当前返回 501） |
@@ -432,25 +441,37 @@ return Response::json(['ok' => true]);
 
 | 文件 | 顶层键 | 说明 |
 |---|---|---|
-| `config/app.php` | `debug`、`middleware` | 应用调试与闭包中间件 |
-| `config/db.php` | `db` | SQLite / MySQL 连接参数 |
+| `config/app.php` | `app.debug` | 应用调试开关 |
+| `config/database.php` | `database` | SQLite / MySQL 连接参数 |
 | `config/view.php` | `view` | 原生 PHP 模板目录 |
 | `config/thumb.php` | `thumb` | 缩略图源目录、缓存目录、尺寸上限与预设 |
 | `config/install.php` | `install` | 安装锁检查与允许访问安装向导的 IP |
+| `config/middleware.php` | `middleware` | 闭包中间件数组 |
 
-因此 `config('db.driver')`、`config('thumb.presets.small.w')` 等点语法保持不变。新增配置文件只需在 `config/` 下放置返回数组的 `.php` 文件（文件名与顶层键对应）。
+因此 `config('app.debug')`、`config('database.driver')`、`config('thumb.presets.small.w')` 等点语法保持不变。新增配置文件只需在 `config/` 下放置返回数组的 `.php` 文件（文件名与顶层键对应）。
 
 `config/app.php`：
 
 ```php
 return [
     'debug' => false,
-
-    'middleware' => [],
 ];
 ```
 
-`config/db.php`：
+`config/middleware.php`：
+
+```php
+return [
+    // function ($request, $next) {
+    //     // before
+    //     $response = $next($request);
+    //     // after
+    //     return $response;
+    // },
+];
+```
+
+`config/database.php`：
 
 ```php
 return [
@@ -511,7 +532,7 @@ return [
 | 函数 | 说明 |
 |---|---|
 | `app()` | 获取当前 `App` 实例 |
-| `config('db.driver')` | 读取配置，支持点语法 |
+| `config('database.driver')` | 读取配置，支持点语法 |
 | `request()` | 获取当前 `Request` |
 | `db()` | 获取当前 `Db` 实例 |
 | `view('index', $vars)` | 渲染原生 PHP 模板 |
@@ -531,7 +552,7 @@ return [
 示例：
 
 ```php
-$driver = config('db.driver', 'sqlite');
+$driver = config('database.driver', 'sqlite');
 
 $feedbacks = db()->query('SELECT * FROM feedback ORDER BY id DESC');
 
@@ -626,10 +647,10 @@ return view('index', ['feedbacks' => $feedbacks]);
 
 ## 中间件
 
-中间件是闭包数组，不做中间件类和命名别名：
+中间件定义在 `config/middleware.php`，是闭包数组，不做中间件类和命名别名：
 
 ```php
-'middleware' => [
+return [
     function ($request, $next) {
         // before
 
@@ -639,7 +660,7 @@ return view('index', ['feedbacks' => $feedbacks]);
 
         return $response;
     },
-],
+];
 ```
 
 执行顺序：

@@ -66,7 +66,7 @@ final class Thumbnail
         } catch (Throwable $e) {
             $data = ['error' => 'Unable to generate thumbnail'];
 
-            if (config('debug', false)) {
+            if (config('app.debug', false)) {
                 $data['message'] = $e->getMessage();
             }
 

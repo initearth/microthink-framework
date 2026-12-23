@@ -45,7 +45,7 @@ final class App
     public function db(): Db
     {
         if ($this->db === null) {
-            $this->db = new Db($this->config['db']);
+            $this->db = new Db($this->config['database']);
             $this->container->singleton(Db::class, $this->db);
         }
 
@@ -176,7 +176,7 @@ final class App
     {
         $data = ['error' => 'Internal Server Error'];
 
-        if ($this->config['debug'] ?? false) {
+        if ($this->config['app']['debug'] ?? false) {
             $data['message'] = $e->getMessage();
             $data['file'] = $e->getFile();
             $data['line'] = $e->getLine();
