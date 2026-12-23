@@ -4,40 +4,7 @@
 
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE IF NOT EXISTS user (
-    id           INTEGER PRIMARY KEY AUTOINCREMENT, -- 主键ID
-    cid     INTEGER NOT NULL DEFAULT 1, -- 用户组ID
-    username     TEXT    NOT NULL UNIQUE, -- 用户名
-    password     TEXT    NOT NULL DEFAULT '', -- 密码
-    title      TEXT    NOT NULL DEFAULT '', -- 标题
-    name         TEXT    NOT NULL DEFAULT '', -- 标识
-    email        TEXT    NOT NULL UNIQUE, -- 邮箱
-    disabled     INTEGER NOT NULL DEFAULT 0 CHECK (disabled IN (0, 1)), -- 是否禁用
-    loginnum     INTEGER NOT NULL DEFAULT 0, -- 登录次数
-    lasttime     INTEGER NOT NULL DEFAULT (strftime('%s', 'now')), -- 最后登录时间
-    lastip       TEXT    NOT NULL DEFAULT '', -- 最后登录IP
-    addtime      INTEGER NOT NULL DEFAULT (strftime('%s', 'now')), -- 添加时间
-    addip        TEXT    NOT NULL DEFAULT '', -- 添加IP
-    rnd          TEXT    NOT NULL DEFAULT '', -- 随机码
-    salt         TEXT    NOT NULL DEFAULT '', -- 密码盐
-    wname        TEXT    NOT NULL DEFAULT '', -- 真实姓名
-    tel          TEXT    NOT NULL DEFAULT '', -- 联系电话
-    mobile       TEXT    NOT NULL DEFAULT '', -- 手机号
-    wxno         TEXT    NOT NULL DEFAULT '', -- 微信号
-    qq           TEXT    NOT NULL DEFAULT '', -- QQ号
-    user_id    INTEGER NOT NULL DEFAULT 0, -- 用户ID
-    site_id    INTEGER NOT NULL DEFAULT 0, -- 站点ID
-    create_time   INTEGER    NOT NULL DEFAULT (strftime('%s', 'now')), -- 创建时间
-    update_time   INTEGER    NOT NULL DEFAULT (strftime('%s', 'now')) -- 更新时间
-);
-
-CREATE INDEX IF NOT EXISTS idx_user_email
-    ON user (email);
-
-CREATE INDEX IF NOT EXISTS idx_user_cid
-    ON user (cid);
-
-CREATE TABLE IF NOT EXISTS category (
+CREATE TABLE IF NOT EXISTS feedback_category (
     bid         INTEGER PRIMARY KEY AUTOINCREMENT, -- 反馈分类ID（phome_enewsfeedbackclass.bid）
     bname       TEXT    NOT NULL, -- 分类名称
     bzs         TEXT    NOT NULL DEFAULT '', -- 注释
@@ -67,7 +34,7 @@ CREATE TABLE IF NOT EXISTS feedback (
     site_id     INTEGER NOT NULL DEFAULT 0, -- 站点ID
     create_time INTEGER NOT NULL DEFAULT (strftime('%s', 'now')), -- 创建时间
     update_time INTEGER NOT NULL DEFAULT (strftime('%s', 'now')), -- 更新时间
-    FOREIGN KEY (bid) REFERENCES category (bid) ON DELETE RESTRICT
+    FOREIGN KEY (bid) REFERENCES feedback_category (bid) ON DELETE RESTRICT
 );
 
 CREATE INDEX IF NOT EXISTS idx_feedback_bid
@@ -130,10 +97,125 @@ CREATE TABLE IF NOT EXISTS setting (
     update_time       INTEGER NOT NULL DEFAULT (strftime('%s', 'now')) -- 更新时间
 );
 
-INSERT OR IGNORE INTO user (id, username, password, title, name, email, cid)
-VALUES (1, 'admin', '$2y$12$T/zHjVW0833aWwEWaHhVuOkoiTcptnZalpK9yt5.dB1meMnkhkzn6', '管理员', 'admin', 'admin@example.com', 1);
+CREATE TABLE IF NOT EXISTS product_category (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT, -- 商品分类ID
+    name        TEXT    NOT NULL, -- 分类名称
+    description TEXT    NOT NULL DEFAULT '', -- 分类描述
+    sort        INTEGER NOT NULL DEFAULT 0, -- 排序（越小越靠前）
+    status      INTEGER NOT NULL DEFAULT 1 CHECK (status IN (0, 1)), -- 是否启用
+    user_id     INTEGER NOT NULL DEFAULT 0, -- 用户ID
+    site_id     INTEGER NOT NULL DEFAULT 0, -- 站点ID
+    create_time INTEGER NOT NULL DEFAULT (strftime('%s', 'now')), -- 创建时间
+    update_time INTEGER NOT NULL DEFAULT (strftime('%s', 'now')) -- 更新时间
+);
 
-INSERT OR IGNORE INTO category (bid, bname, bzs, enter, mustenter, groupid, usernames)
+CREATE TABLE IF NOT EXISTS product (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT, -- 商品ID
+    cid          INTEGER NOT NULL DEFAULT 1, -- 商品分类ID
+    name         TEXT    NOT NULL, -- 商品名称
+    subtitle     TEXT    NOT NULL DEFAULT '', -- 副标题
+    description  TEXT    NOT NULL DEFAULT '', -- 商品描述
+    price        REAL    NOT NULL DEFAULT 0, -- 售价
+    market_price REAL    NOT NULL DEFAULT 0, -- 市场价
+    stock        INTEGER NOT NULL DEFAULT 0, -- 库存
+    sales        INTEGER NOT NULL DEFAULT 0, -- 销量
+    unit         TEXT    NOT NULL DEFAULT '', -- 单位
+    image        TEXT    NOT NULL DEFAULT '', -- 主图地址
+    status       INTEGER NOT NULL DEFAULT 1 CHECK (status IN (0, 1)), -- 上架状态（1上架/0下架）
+    sort         INTEGER NOT NULL DEFAULT 0, -- 排序（越小越靠前）
+    user_id      INTEGER NOT NULL DEFAULT 0, -- 用户ID
+    site_id      INTEGER NOT NULL DEFAULT 0, -- 站点ID
+    create_time  INTEGER NOT NULL DEFAULT (strftime('%s', 'now')), -- 创建时间
+    update_time  INTEGER NOT NULL DEFAULT (strftime('%s', 'now')) -- 更新时间
+);
+
+CREATE INDEX IF NOT EXISTS idx_product_cid
+    ON product (cid);
+
+CREATE INDEX IF NOT EXISTS idx_product_status_sort
+    ON product (status, sort ASC, id DESC);
+
+CREATE TABLE IF NOT EXISTS store_role (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT, -- 主键ID
+    site_id     INTEGER NOT NULL DEFAULT 0, -- 站点ID，关联 website.id
+    pid         INTEGER NOT NULL DEFAULT 0, -- 父角色ID
+    title       TEXT    NOT NULL DEFAULT '', -- 角色标题
+    sort        INTEGER NOT NULL DEFAULT 0, -- 排序值，越小越前
+    status      INTEGER NOT NULL DEFAULT 1, -- 状态：1启用，0禁用
+    intro       TEXT    NOT NULL DEFAULT '', -- 备注
+    is_last     INTEGER NOT NULL DEFAULT 0, -- 是否末级角色
+    is_system   INTEGER NOT NULL DEFAULT 0, -- 是否系统内置
+    create_time INTEGER NOT NULL DEFAULT 0, -- 创建时间
+    update_time INTEGER NOT NULL DEFAULT 0, -- 更新时间
+    delete_time INTEGER NOT NULL DEFAULT 0 -- 软删除时间
+);
+
+CREATE INDEX IF NOT EXISTS idx_store_role_status
+    ON store_role (status);
+
+CREATE TABLE IF NOT EXISTS store_role_rule (
+    rule_id     INTEGER NOT NULL, -- 规则ID（store_rule.id）
+    role_id     INTEGER NOT NULL, -- 角色ID（store_role.id）
+    create_time INTEGER NOT NULL DEFAULT 0, -- 创建时间
+    update_time INTEGER NOT NULL DEFAULT 0, -- 更新时间
+    PRIMARY KEY (rule_id, role_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_store_role_rule_role_id
+    ON store_role_rule (role_id);
+
+CREATE TABLE IF NOT EXISTS store_role_user (
+    user_id     INTEGER NOT NULL, -- 用户ID（store_user.id）
+    role_id     INTEGER NOT NULL, -- 角色ID（store_role.id）
+    create_time INTEGER NOT NULL DEFAULT 0, -- 创建时间
+    update_time INTEGER NOT NULL DEFAULT 0, -- 更新时间
+    UNIQUE (user_id, role_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_store_role_user_role_id
+    ON store_role_user (role_id);
+
+CREATE TABLE IF NOT EXISTS store_rule (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT, -- 规则ID
+    site_id     INTEGER NOT NULL DEFAULT 0, -- 站点ID，关联 website.id
+    pid         INTEGER NOT NULL DEFAULT 0, -- 父规则ID
+    title       TEXT    NOT NULL DEFAULT '', -- 规则名称
+    name        TEXT    NOT NULL DEFAULT '' UNIQUE, -- 规则唯一标识
+    type        INTEGER NOT NULL DEFAULT 1, -- 规则类型
+    sort        INTEGER NOT NULL DEFAULT 0, -- 排序值，越小越前
+    status      INTEGER NOT NULL DEFAULT 1, -- 状态：1正常，0禁用
+    is_last     INTEGER NOT NULL DEFAULT 0, -- 是否末级规则
+    is_menu     INTEGER NOT NULL DEFAULT 0, -- 是否菜单
+    is_system   INTEGER NOT NULL DEFAULT 0, -- 是否系统内置
+    "condition" TEXT    NOT NULL DEFAULT '', -- 条件表达式
+    create_time INTEGER NOT NULL DEFAULT 0, -- 创建时间
+    update_time INTEGER NOT NULL DEFAULT 0 -- 更新时间
+);
+
+CREATE TABLE IF NOT EXISTS store_user (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT, -- 主键ID
+    site_id       INTEGER NOT NULL DEFAULT 0, -- 站点ID，关联 website.id
+    mobile        TEXT    NOT NULL DEFAULT '' UNIQUE, -- 手机号，唯一登录标识
+    password      TEXT    NOT NULL DEFAULT '', -- 密码哈希（password_hash）
+    nickname      TEXT    NOT NULL DEFAULT '', -- 显示昵称
+    register_time INTEGER NOT NULL DEFAULT 0, -- 注册时间
+    avatar        TEXT    NOT NULL DEFAULT '', -- 头像URL
+    role_id       INTEGER NOT NULL DEFAULT 0, -- 角色ID（store_role.id，0=未分配）
+    status        INTEGER NOT NULL DEFAULT 1, -- 状态：1启用，0禁用
+    intro         TEXT    NOT NULL DEFAULT '', -- 备注
+    sort          INTEGER NOT NULL DEFAULT 0, -- 排序值，越小越前
+    create_time   INTEGER NOT NULL DEFAULT 0, -- 创建时间
+    update_time   INTEGER NOT NULL DEFAULT 0, -- 更新时间
+    delete_time   INTEGER NOT NULL DEFAULT 0 -- 软删除时间
+);
+
+CREATE INDEX IF NOT EXISTS idx_store_user_role_id
+    ON store_user (role_id);
+
+CREATE INDEX IF NOT EXISTS idx_store_user_status
+    ON store_user (status);
+
+INSERT OR IGNORE INTO feedback_category (bid, bname, bzs, enter, mustenter, groupid, usernames)
 VALUES (1, '默认反馈', '默认反馈分类', 'title,name,email,mycall,saytext', 'title,saytext', 0, ',admin,');
 
 INSERT OR IGNORE INTO feedback (id, bid, title, saytext, name, email, mycall, ip, username, haveread)
@@ -144,3 +226,9 @@ VALUES (1, 'microthink-framework', '', 'admin@example.com', 'mini,framework', 'A
 
 INSERT OR IGNORE INTO setting (id)
 VALUES (1);
+
+INSERT OR IGNORE INTO product_category (id, name, description, sort)
+VALUES (1, '默认分类', '默认商品分类', 0);
+
+INSERT OR IGNORE INTO product (id, cid, name, subtitle, description, price, market_price, stock, unit)
+VALUES (1, 1, '示例商品', 'framework demo', '示例商品描述', 99.00, 129.00, 100, '件');

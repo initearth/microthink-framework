@@ -39,53 +39,31 @@ final class Admin extends Controller
 
         $think = db();
         $rows = (array) $think->query(
-            'SELECT id, username, password, title, name, cid, disabled
-             FROM user WHERE username = ? LIMIT 1',
+            'SELECT id, mobile, password, nickname, role_id, status, delete_time
+             FROM store_user WHERE mobile = ? LIMIT 1',
             [$username]
         );
         $user = $rows[0] ?? null;
 
-        if (!is_array($user) || (int) $user['disabled'] === 1) {
+        if (!is_array($user) || (int) $user['status'] !== 1 || (int) $user['delete_time'] !== 0) {
             return $this->fail('账号不存在或已禁用', 401);
         }
 
-        $stored = (string) ($user['password'] ?? '');
-        $valid = false;
-        $upgrade = false;
-
-        if (str_starts_with($stored, '$2y$') || str_starts_with($stored, '$2a$') || str_starts_with($stored, '$argon2')) {
-            $valid = password_verify($password, $stored);
-        } elseif ($stored !== '' && hash_equals($stored, $password)) {
-            $valid = true;
-            $upgrade = true;
+        if (!password_verify($password, (string) ($user['password'] ?? ''))) {
+            return $this->fail('账号或密码错误', 401);
         }
 
-        if (!$valid) {
-            return $this->fail('用户名或密码错误', 401);
-        }
-
-        $now = time();
         $id = (int) $user['id'];
+        $think->query('UPDATE store_user SET update_time = ? WHERE id = ?', [time(), $id]);
 
-        if ($upgrade) {
-            $think->query(
-                'UPDATE user SET password = ?, update_time = ? WHERE id = ?',
-                [password_hash($password, PASSWORD_DEFAULT), $now, $id]
-            );
-        }
-
-        $ip = (string) $request->server('REMOTE_ADDR', '');
-        $think->query(
-            'UPDATE user SET loginnum = loginnum + 1, lasttime = ?, lastip = ?, update_time = ? WHERE id = ?',
-            [$now, $ip, $now, $id]
-        );
+        $role = (array) ($think->query('SELECT title FROM store_role WHERE id = ?', [(int) $user['role_id']])[0] ?? []);
 
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id(true);
         }
 
         session('admin_id', $id);
-        session('admin_username', (string) $user['username']);
+        session('admin_username', (string) $user['mobile']);
 
         return Response::json([
             'status' => 'success',
@@ -94,9 +72,9 @@ final class Admin extends Controller
             'data' => [
                 'user' => [
                     'id' => $id,
-                    'username' => (string) $user['username'],
-                    'name' => (string) ($user['title'] !== '' ? $user['title'] : $user['username']),
-                    'group' => (int) $user['cid'] === 1 ? '超级管理员组' : '用户组',
+                    'username' => (string) $user['mobile'],
+                    'name' => (string) ((string) $user['nickname'] !== '' ? $user['nickname'] : $user['mobile']),
+                    'group' => (string) ($role['title'] ?? '用户组'),
                 ],
             ],
         ]);
@@ -124,8 +102,8 @@ final class Admin extends Controller
         $think = db();
 
         $rows = (array) $think->query(
-            'SELECT id, username, cid, create_time, update_time
-             FROM user WHERE id = ?',
+            'SELECT id, mobile, nickname, role_id, status, create_time, update_time
+             FROM store_user WHERE id = ? AND delete_time = 0',
             [$id]
         );
 

@@ -42,7 +42,7 @@ final class Feedback
         $think = db();
 
         $category = (array) $think->query(
-            'SELECT bid FROM category WHERE bid = ?',
+            'SELECT bid FROM feedback_category WHERE bid = ?',
             [$bid]
         );
 

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#20222A" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="no-referrer" />
+    <base href="/theme/admin/iframe/" />
+    <title>反馈管理 - [!--siteName--]</title>
+    <meta name="renderer" content="webkit" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="../component/layui/css/layui.css" rel="stylesheet" media="all" />
+    <link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />
+    <link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />
+    <link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
+    <script src="../component/iframe/theme-bootstrap.js"></script>
+</head>
+
+<body class="iframe-container">
+    <div class="layui-card watermark">
+        <div class="layui-card-header">反馈管理</div>
+        <div class="layui-card-body">
+            <div class="layui-form-toolbar" style="margin-bottom: 15px;">
+                <div class="layui-btn-container" style="display: inline-block;">
+                    <a class="layui-btn layui-btn-sm [t:if condition="$haveread === ''"]layui-btn-normal[/t:if]"
+                       data-tab-id="40" data-tab-url="{:url('/admin/feedback', [], false)}" data-tab-title="全部反馈">全部</a>
+                    <a class="layui-btn layui-btn-sm [t:if condition="$haveread === '0'"]layui-btn-normal[/t:if]"
+                       data-tab-id="41" data-tab-url="{:url('/admin/feedback', ['haveread' => 0], false)}" data-tab-title="未读反馈">未读</a>
+                    <a class="layui-btn layui-btn-sm [t:if condition="$haveread === '1'"]layui-btn-normal[/t:if]"
+                       data-tab-id="42" data-tab-url="{:url('/admin/feedback', ['haveread' => 1], false)}" data-tab-title="已读反馈">已读</a>
+                </div>
+                <div style="float: right;">
+                    <select id="feedback-bid" class="layui-select" style="display: inline-block; width: 140px;">
+                        <option value="0">全部分类</option>
+                        [t:loopr={$categories}]
+                        <option value="[!--bid--]">[!--bname--]</option>
+                        [/t:loopr]
+                    </select>
+                    <input type="text" id="feedback-keyword" class="layui-input layui-input-sm"
+                           style="display: inline-block; width: 200px;" placeholder="搜索标题、内容或联系人">
+                    <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="feedback-search">搜索</button>
+                </div>
+            </div>
+            <table class="layui-hide" id="feedback-table" lay-filter="feedback-table"></table>
+        </div>
+    </div>
+
+    <script type="text/html" id="feedback-status-tpl">
+        {{# if (d.haveread === 1) { }}
+        <span class="layui-badge layui-bg-green">已读</span>
+        {{# } else { }}
+        <span class="layui-badge layui-bg-orange">未读</span>
+        {{# } }}
+    </script>
+
+    <script type="text/html" id="feedback-ops-tpl">
+        <button type="button" class="layui-btn layui-btn-xs" lay-event="detail">详情</button>
+        <button type="button" class="layui-btn layui-btn-xs" lay-event="read">{{# if (d.haveread === 1) { }}标为未读{{# } else { }}标为已读{{# } }}</button>
+        <button type="button" class="layui-btn layui-btn-danger layui-btn-xs" lay-event="delete">删除</button>
+    </script>
+
+    <script src="../component/layui/layui.js"></script>
+    <script src="../component/mytsa/module/storage.js"></script>
+    <script src="../component/iframe/iframe.js"></script>
+    <script src="../theme/iframe/js/workbench.js"></script>
+    <script>
+        layui.use(['table', 'jquery', 'layer'], function () {
+            var table = layui.table;
+            var $ = layui.jquery;
+            var layer = layui.layer;
+            var initialHaveread = "<?= e((string) ($haveread ?? '')) ?>";
+            var detailBase = "{:url('/admin/feedback/detail', [], false)}";
+            var readBase = "{:url('/admin/feedback/read', [], false)}";
+            var deleteBase = "{:url('/admin/feedback/delete', [], false)}";
+
+            function buildWhere() {
+                var where = {
+                    keyword: $.trim($('#feedback-keyword').val()),
+                    bid: $('#feedback-bid').val() || 0
+                };
+                if (initialHaveread === '0' || initialHaveread === '1') {
+                    where.haveread = initialHaveread;
+                }
+                return where;
+            }
+
+            var tableIns = table.render({
+                elem: '#feedback-table',
+                url: "{:url('/admin/feedback/items', [], false)}",
+                where: buildWhere(),
+                page: true,
+                limit: 10,
+                cols: [[
+                    { field: 'id', title: 'ID', width: 80, fixed: 'left' },
+                    { field: 'title', title: '标题', minWidth: 180 },
+                    { field: 'bname', title: '分类', width: 110 },
+                    { field: 'name', title: '姓名', width: 100 },
+                    { field: 'mycall', title: '联系方式', width: 130 },
+                    { field: 'haveread', title: '状态', width: 80, align: 'center', templet: '#feedback-status-tpl' },
+                    { field: 'saytime', title: '提交时间', width: 170,
+                      templet: function (d) { return d.saytime ? layui.util.toDateString(d.saytime * 1000, 'yyyy-MM-dd HH:mm') : '-'; }
+                    },
+                    { title: '操作', width: 190, fixed: 'right', toolbar: '#feedback-ops-tpl' }
+                ]]
+            });
+
+            $('#feedback-search').on('click', function () {
+                tableIns.reload({ where: buildWhere(), page: { curr: 1 } });
+            });
+
+            $('#feedback-keyword').on('keydown', function (e) {
+                if (e.keyCode === 13) {
+                    $('#feedback-search').trigger('click');
+                }
+            });
+
+            function escapeHtml(value) {
+                return String(value == null ? '' : value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            table.on('tool(feedback-table)', function (obj) {
+                var data = obj.data;
+                if (obj.event === 'detail') {
+                    $.getJSON(detailBase + '/' + data.id, function (res) {
+                        if (!res || res.error) {
+                            layer.msg((res && res.error) || '读取失败', { icon: 2 });
+                            return;
+                        }
+                        var html = '<div style="padding: 10px 4px;">'
+                            + '<p><b>标题：</b>' + escapeHtml(res.title) + '</p>'
+                            + '<p><b>分类：</b>' + escapeHtml(res.bname || '-') + '</p>'
+                            + '<p><b>姓名：</b>' + escapeHtml(res.name || '-') + '</p>'
+                            + '<p><b>邮箱：</b>' + escapeHtml(res.email || '-') + '</p>'
+                            + '<p><b>电话：</b>' + escapeHtml(res.mycall || '-') + '</p>'
+                            + '<p><b>IP：</b>' + escapeHtml(res.ip || '-') + '</p>'
+                            + '<p><b>提交时间：</b>' + escapeHtml(res.saytime ? layui.util.toDateString(res.saytime * 1000, 'yyyy-MM-dd HH:mm:ss') : '-') + '</p>'
+                            + '<div class="layui-elem-quote" style="white-space: pre-wrap;">' + escapeHtml(res.saytext) + '</div>'
+                            + '</div>';
+                        layer.open({ type: 1, title: '反馈详情 #' + data.id, area: ['620px', '520px'], content: html });
+                        if (res.haveread === 0) {
+                            $.post(readBase + '/' + data.id, { haveread: 1 }, function () {
+                                tableIns.reload();
+                            });
+                        }
+                    });
+                } else if (obj.event === 'read') {
+                    $.post(readBase + '/' + data.id, { haveread: data.haveread === 1 ? 0 : 1 }, function (res) {
+                        if (res && res.ok) {
+                            layer.msg(res.message || '已更新', { icon: 1 });
+                            tableIns.reload();
+                        } else {
+                            layer.msg((res && res.error) || '更新失败', { icon: 2 });
+                        }
+                    });
+                } else if (obj.event === 'delete') {
+                    layer.confirm('确定删除反馈「' + data.title + '」吗？', { icon: 3, title: '提示' }, function (index) {
+                        $.post(deleteBase + '/' + data.id, function (res) {
+                            if (res && res.ok) {
+                                layer.msg(res.message || '已删除', { icon: 1 });
+                                tableIns.reload();
+                            } else {
+                                layer.msg((res && res.error) || '删除失败', { icon: 2 });
+                            }
+                        });
+                        layer.close(index);
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

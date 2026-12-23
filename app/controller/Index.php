@@ -21,7 +21,7 @@ final class Index
         )[0] ?? []);
 
         $categories = (array) $think->query(
-            'SELECT bid, bname FROM category ORDER BY bid ASC'
+            'SELECT bid, bname FROM feedback_category ORDER BY bid ASC'
         );
 
         return $this->view->render('home/index', [

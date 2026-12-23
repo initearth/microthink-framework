@@ -487,13 +487,13 @@ if (!function_exists('admin_user')) {
         }
 
         $rows = (array) db()->query(
-            'SELECT id, username, title, name, cid, disabled
-             FROM user WHERE id = ? LIMIT 1',
+            'SELECT id, mobile, nickname, role_id, status, delete_time
+             FROM store_user WHERE id = ? LIMIT 1',
             [$id]
         );
         $user = $rows[0] ?? null;
 
-        if (!is_array($user) || (int) $user['disabled'] === 1) {
+        if (!is_array($user) || (int) $user['status'] !== 1 || (int) $user['delete_time'] !== 0) {
             session('admin_id', null);
             session('admin_username', null);
 

@@ -36,7 +36,7 @@ $ifClose = '[/' . 't:if]';
             <li class="layui-nav-item"><a href="/">首页</a></li>
             <li class="layui-nav-item layui-this"><a href="/docs/template">模板示例</a></li>
             <li class="layui-nav-item"><a href="/docs">开发文档</a></li>
-            <li class="layui-nav-item"><a href="/admin/users">用户管理</a></li>
+            <li class="layui-nav-item"><a href="/admin/store/user/index">用户管理</a></li>
             <li class="layui-nav-item"><a href="/admin">后台管理</a></li>
             <li class="layui-nav-item"><a href="/admin/login">后台登录</a></li>
         </ul>
@@ -96,11 +96,11 @@ $ifClose = '[/' . 't:if]';
                 <div class="layui-card-body">
                     <p>模板中可直接写 SQL 并循环输出，编译后底层调用 <code>loop()</code> 与 <code>Db::query()</code>：</p>
                     <ul>
-                        [t:loop sql="SELECT bid, bname FROM category ORDER BY bid ASC"]
+                        [t:loop sql="SELECT bid, bname FROM feedback_category ORDER BY bid ASC"]
                         <li>[!--i--]. [!--bname--]（bid=[!--bid--]）</li>
                         [/t:loop]
                     </ul>
-                    <pre><code><?= e($tagOpen . ' sql="SELECT bid, bname FROM category ORDER BY bid ASC"]') . "\n"
+                    <pre><code><?= e($tagOpen . ' sql="SELECT bid, bname FROM feedback_category ORDER BY bid ASC"]') . "\n"
                         . e('<li>' . $fieldOpen . 'i' . $fieldClose . '. ' . $fieldOpen . 'bname' . $fieldClose . '（bid=' . $fieldOpen . 'bid' . $fieldClose . '）</li>') . "\n"
                         . e($tagClose) ?></code></pre>
                     <p>也可直接循环已查询的数组变量：</p>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#20222A" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="no-referrer" />
+    <base href="/theme/admin/iframe/" />
+    <title>商品列表 - [!--siteName--]</title>
+    <meta name="renderer" content="webkit" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="../component/layui/css/layui.css" rel="stylesheet" media="all" />
+    <link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />
+    <link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />
+    <link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
+    <script src="../component/iframe/theme-bootstrap.js"></script>
+</head>
+
+<body class="iframe-container">
+    <div class="layui-card watermark">
+        <div class="layui-card-header">商品列表</div>
+        <div class="layui-card-body">
+            <div class="layui-form-toolbar" style="margin-bottom: 15px;">
+                <div class="layui-inline">
+                    <button type="button" class="layui-btn layui-btn-sm"
+                            data-tab-id="61"
+                            data-tab-url="{:url('/admin/product/create', [], false)}"
+                            data-tab-title="新增商品">
+                        <i class="layui-icon layui-icon-add-1"></i> 新增商品
+                    </button>
+                </div>
+                <div class="layui-inline" style="float: right;">
+                    <select id="product-cid" class="layui-select" style="display: inline-block; width: 140px;">
+                        <option value="0">全部分类</option>
+                        [t:loopr={$categories}]
+                        <option value="[!--id--]">[!--name--]</option>
+                        [/t:loopr]
+                    </select>
+                    <select id="product-status" class="layui-select" style="display: inline-block; width: 110px;">
+                        <option value="">全部状态</option>
+                        <option value="1">上架</option>
+                        <option value="0">下架</option>
+                    </select>
+                    <input type="text" id="product-keyword" class="layui-input layui-input-sm"
+                           style="display: inline-block; width: 200px;" placeholder="搜索商品名称或描述">
+                    <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="product-search">搜索</button>
+                </div>
+            </div>
+            <table class="layui-hide" id="product-table" lay-filter="product-table"></table>
+        </div>
+    </div>
+
+    <script type="text/html" id="product-status-tpl">
+        {{# if (d.status === 1) { }}
+        <span class="layui-badge layui-bg-green">上架</span>
+        {{# } else { }}
+        <span class="layui-badge layui-bg-gray">下架</span>
+        {{# } }}
+    </script>
+
+    <script type="text/html" id="product-price-tpl">
+        ￥{{ Number(d.price || 0).toFixed(2) }}
+    </script>
+
+    <script type="text/html" id="product-ops-tpl">
+        <a class="layui-btn layui-btn-xs" data-tab-id="61"
+           data-tab-url="{:url('/admin/product/create', [], false)}?id={{= d.id }}"
+           data-tab-title="编辑商品">编辑</a>
+        <button type="button" class="layui-btn layui-btn-danger layui-btn-xs" lay-event="delete">删除</button>
+    </script>
+
+    <script src="../component/layui/layui.js"></script>
+    <script src="../component/mytsa/module/storage.js"></script>
+    <script src="../component/iframe/iframe.js"></script>
+    <script src="../theme/iframe/js/workbench.js"></script>
+    <script>
+        layui.use(['table', 'jquery', 'util'], function () {
+            var table = layui.table;
+            var $ = layui.jquery;
+            var deleteBase = "{:url('/admin/product/delete', [], false)}";
+
+            function buildWhere() {
+                return {
+                    cid: $('#product-cid').val() || 0,
+                    status: $('#product-status').val() || '',
+                    keyword: $.trim($('#product-keyword').val())
+                };
+            }
+
+            var tableIns = table.render({
+                elem: '#product-table',
+                url: "{:url('/admin/product/items', [], false)}",
+                where: buildWhere(),
+                page: true,
+                limit: 10,
+                cols: [[
+                    { field: 'id', title: 'ID', width: 70, fixed: 'left' },
+                    { field: 'name', title: '商品名称', minWidth: 180 },
+                    { field: 'category_name', title: '分类', width: 120 },
+                    { field: 'price', title: '售价', width: 100, sort: true, templet: '#product-price-tpl' },
+                    { field: 'market_price', title: '市场价', width: 100, templet: function (d) { return '￥' + Number(d.market_price || 0).toFixed(2); } },
+                    { field: 'stock', title: '库存', width: 80, align: 'center' },
+                    { field: 'sales', title: '销量', width: 80, align: 'center' },
+                    { field: 'status', title: '状态', width: 80, align: 'center', templet: '#product-status-tpl' },
+                    { field: 'sort', title: '排序', width: 70, align: 'center' },
+                    { field: 'create_time', title: '创建时间', width: 170,
+                      templet: function (d) { return d.create_time ? layui.util.toDateString(d.create_time * 1000, 'yyyy-MM-dd HH:mm') : '-'; }
+                    },
+                    { title: '操作', width: 140, fixed: 'right', toolbar: '#product-ops-tpl' }
+                ]]
+            });
+
+            $('#product-search').on('click', function () {
+                tableIns.reload({ where: buildWhere(), page: { curr: 1 } });
+            });
+
+            $('#product-keyword').on('keydown', function (e) {
+                if (e.keyCode === 13) {
+                    $('#product-search').trigger('click');
+                }
+            });
+
+            table.on('tool(product-table)', function (obj) {
+                if (obj.event !== 'delete') {
+                    return;
+                }
+                layer.confirm('确定删除商品「' + obj.data.name + '」吗？', { icon: 3, title: '提示' }, function (index) {
+                    $.ajax({
+                        url: deleteBase + '/' + obj.data.id,
+                        type: 'POST',
+                        success: function (res) {
+                            if (res && res.ok) {
+                                layer.msg(res.message || '已删除', { icon: 1 });
+                                tableIns.reload();
+                            } else {
+                                layer.msg((res && res.error) || '删除失败', { icon: 2 });
+                            }
+                        },
+                        error: function (xhr) {
+                            layer.msg((xhr.responseJSON && xhr.responseJSON.error) || '请求失败', { icon: 2 });
+                        }
+                    });
+                    layer.close(index);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

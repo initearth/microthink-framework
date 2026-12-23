@@ -1,0 +1,139 @@
+<?php
+$category = is_array($category ?? null) ? $category : [];
+$isEdit = (int) ($category['bid'] ?? 0) > 0;
+?>
+<!doctype html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#20222A" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="no-referrer" />
+    <base href="/theme/admin/iframe/" />
+    <title><?= $isEdit ? '编辑分类' : '新增分类' ?> - [!--siteName--]</title>
+    <meta name="renderer" content="webkit" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="../component/layui/css/layui.css" rel="stylesheet" media="all" />
+    <link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />
+    <link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />
+    <link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
+    <script src="../component/iframe/theme-bootstrap.js"></script>
+</head>
+
+<body class="iframe-container">
+    <div class="layui-card watermark">
+        <div class="layui-card-header"><?= $isEdit ? '编辑分类' : '新增分类' ?></div>
+        <div class="layui-card-body">
+            <form class="layui-form" id="category-form" lay-filter="category-form">
+                <input type="hidden" name="bid" value="<?= (int) ($category['bid'] ?? 0) ?>">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">分类名称</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="bname" required lay-verify="required" maxlength="60"
+                               value="<?= e((string) ($category['bname'] ?? '')) ?>"
+                               placeholder="请输入分类名称" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">注释</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="bzs" maxlength="255"
+                               value="<?= e((string) ($category['bzs'] ?? '')) ?>"
+                               placeholder="选填" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">提交项</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="enter" maxlength="255"
+                               value="<?= e((string) ($category['enter'] ?? '')) ?>"
+                               placeholder="选填，逗号分隔的提交字段" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">必填项</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="mustenter" maxlength="255"
+                               value="<?= e((string) ($category['mustenter'] ?? '')) ?>"
+                               placeholder="选填，逗号分隔的必填字段" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-row layui-col-space10">
+                    <div class="layui-col-md6">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">限制会员组</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="groupid" min="0" max="1000000"
+                                       value="<?= (int) ($category['groupid'] ?? 0) ?>" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-md6">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">管理用户</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="usernames" maxlength="255"
+                                       value="<?= e((string) ($category['usernames'] ?? '')) ?>"
+                                       placeholder="选填，逗号分隔" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-block">
+                        <button type="submit" class="layui-btn" lay-submit lay-filter="category-save">保存</button>
+                        <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../component/layui/layui.js"></script>
+    <script src="../component/mytsa/module/storage.js"></script>
+    <script src="../component/iframe/iframe.js"></script>
+    <script>
+        layui.use(['form', 'jquery'], function () {
+            var form = layui.form;
+            var $ = layui.jquery;
+            var listUrl = "{:url('/admin/feedback/category', [], false)}";
+
+            form.on('submit(category-save)', function (data) {
+                $.ajax({
+                    url: "{:url('/admin/feedback/category/save', [], false)}",
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data.field),
+                    success: function (res) {
+                        if (res && res.ok) {
+                            layer.msg(res.message || '保存成功', { icon: 1 }, function () {
+                                if (window.parent !== window && window.parent.layui
+                                    && window.parent.layui.admin
+                                    && window.parent.layui.admin.instances
+                                    && window.parent.layui.admin.instances.tabPage) {
+                                    window.parent.layui.admin.instances.tabPage.changePage({
+                                        id: '30',
+                                        url: listUrl,
+                                        title: '分类列表',
+                                        close: true
+                                    });
+                                } else {
+                                    window.location.href = listUrl;
+                                }
+                            });
+                        } else {
+                            layer.msg((res && res.error) || '保存失败', { icon: 2 });
+                        }
+                    },
+                    error: function (xhr) {
+                        layer.msg((xhr.responseJSON && xhr.responseJSON.error) || '请求失败', { icon: 2 });
+                    }
+                });
+                return false;
+            });
+        });
+    </script>
+</body>
+</html>

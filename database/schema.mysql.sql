@@ -2,38 +2,7 @@
 -- database: microthink
 -- 表结构参考 EmpireCMS dbdoc80，按极简原则抽取核心字段
 
-CREATE TABLE IF NOT EXISTS `user` (
-    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT, -- 主键ID
-    `cid` INT UNSIGNED NOT NULL DEFAULT 1, -- 用户组ID
-    `username` VARCHAR(100) NOT NULL, -- 用户名
-    `password` VARCHAR(255) NOT NULL DEFAULT '', -- 密码
-    `title` VARCHAR(255) NOT NULL DEFAULT '', -- 标题
-    `name` VARCHAR(100) NOT NULL DEFAULT '', -- 标识
-    `email` VARCHAR(255) NOT NULL, -- 邮箱
-    `disabled` TINYINT NOT NULL DEFAULT 0 CHECK (`disabled` IN (0, 1)), -- 是否禁用
-    `loginnum` INT UNSIGNED NOT NULL DEFAULT 0, -- 登录次数
-    `lasttime` INT UNSIGNED NOT NULL DEFAULT 0, -- 最后登录时间
-    `lastip` VARCHAR(50) NOT NULL DEFAULT '', -- 最后登录IP
-    `addtime` INT UNSIGNED NOT NULL DEFAULT 0, -- 添加时间
-    `addip` VARCHAR(50) NOT NULL DEFAULT '', -- 添加IP
-    `rnd` VARCHAR(50) NOT NULL DEFAULT '', -- 随机码
-    `salt` VARCHAR(50) NOT NULL DEFAULT '', -- 密码盐
-    `wname` VARCHAR(100) NOT NULL DEFAULT '', -- 真实姓名
-    `tel` VARCHAR(50) NOT NULL DEFAULT '', -- 联系电话
-    `mobile` VARCHAR(50) NOT NULL DEFAULT '', -- 手机号
-    `wxno` VARCHAR(50) NOT NULL DEFAULT '', -- 微信号
-    `qq` VARCHAR(50) NOT NULL DEFAULT '', -- QQ号
-    `user_id` INT UNSIGNED NOT NULL DEFAULT 0, -- 用户ID
-    `site_id` INT UNSIGNED NOT NULL DEFAULT 0, -- 站点ID
-    `create_time` INT UNSIGNED NOT NULL DEFAULT 0, -- 创建时间
-    `update_time` INT UNSIGNED NOT NULL DEFAULT 0, -- 更新时间
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uk_user_username` (`username`),
-    UNIQUE KEY `uk_user_email` (`email`),
-    KEY `idx_user_cid` (`cid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `category` (
+CREATE TABLE IF NOT EXISTS `feedback_category` (
     `bid` INT UNSIGNED NOT NULL AUTO_INCREMENT, -- 反馈分类ID（phome_enewsfeedbackclass.bid）
     `bname` VARCHAR(100) NOT NULL, -- 分类名称
     `bzs` VARCHAR(255) NOT NULL DEFAULT '', -- 注释
@@ -67,7 +36,7 @@ CREATE TABLE IF NOT EXISTS `feedback` (
     PRIMARY KEY (`id`),
     KEY `idx_feedback_bid` (`bid`),
     KEY `idx_feedback_haveread_saytime` (`haveread`, `saytime`),
-    CONSTRAINT `fk_feedback_category` FOREIGN KEY (`bid`) REFERENCES `category` (`bid`) ON DELETE RESTRICT
+    CONSTRAINT `fk_feedback_category` FOREIGN KEY (`bid`) REFERENCES `feedback_category` (`bid`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `website` (
@@ -126,10 +95,119 @@ CREATE TABLE IF NOT EXISTS `setting` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT IGNORE INTO `user` (`id`, `username`, `password`, `name`, `title`, `email`, `cid`)
-VALUES (1, 'admin', '$2y$12$T/zHjVW0833aWwEWaHhVuOkoiTcptnZalpK9yt5.dB1meMnkhkzn6', 'admin', '管理员', 'admin@example.com', 1);
+CREATE TABLE IF NOT EXISTS `product_category` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT, -- 商品分类ID
+    `name` VARCHAR(100) NOT NULL, -- 分类名称
+    `description` VARCHAR(500) NOT NULL DEFAULT '', -- 分类描述
+    `sort` INT NOT NULL DEFAULT 0, -- 排序（越小越靠前）
+    `status` TINYINT NOT NULL DEFAULT 1 CHECK (`status` IN (0, 1)), -- 是否启用
+    `user_id` INT UNSIGNED NOT NULL DEFAULT 0, -- 用户ID
+    `site_id` INT UNSIGNED NOT NULL DEFAULT 0, -- 站点ID
+    `create_time` INT UNSIGNED NOT NULL DEFAULT 0, -- 创建时间
+    `update_time` INT UNSIGNED NOT NULL DEFAULT 0, -- 更新时间
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT IGNORE INTO `category` (`bid`, `bname`, `bzs`, `enter`, `mustenter`, `groupid`, `usernames`)
+CREATE TABLE IF NOT EXISTS `product` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT, -- 商品ID
+    `cid` INT UNSIGNED NOT NULL DEFAULT 1, -- 商品分类ID
+    `name` VARCHAR(200) NOT NULL, -- 商品名称
+    `subtitle` VARCHAR(255) NOT NULL DEFAULT '', -- 副标题
+    `description` TEXT, -- 商品描述
+    `price` DECIMAL(10, 2) NOT NULL DEFAULT 0.00, -- 售价
+    `market_price` DECIMAL(10, 2) NOT NULL DEFAULT 0.00, -- 市场价
+    `stock` INT UNSIGNED NOT NULL DEFAULT 0, -- 库存
+    `sales` INT UNSIGNED NOT NULL DEFAULT 0, -- 销量
+    `unit` VARCHAR(20) NOT NULL DEFAULT '', -- 单位
+    `image` VARCHAR(255) NOT NULL DEFAULT '', -- 主图地址
+    `status` TINYINT NOT NULL DEFAULT 1 CHECK (`status` IN (0, 1)), -- 上架状态（1上架/0下架）
+    `sort` INT NOT NULL DEFAULT 0, -- 排序（越小越靠前）
+    `user_id` INT UNSIGNED NOT NULL DEFAULT 0, -- 用户ID
+    `site_id` INT UNSIGNED NOT NULL DEFAULT 0, -- 站点ID
+    `create_time` INT UNSIGNED NOT NULL DEFAULT 0, -- 创建时间
+    `update_time` INT UNSIGNED NOT NULL DEFAULT 0, -- 更新时间
+    PRIMARY KEY (`id`),
+    KEY `idx_product_cid` (`cid`),
+    KEY `idx_product_status_sort` (`status`, `sort`, `id`),
+    CONSTRAINT `fk_product_category` FOREIGN KEY (`cid`) REFERENCES `product_category` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `store_role` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `site_id` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '站点ID，关联 website.id',
+    `pid` INT NOT NULL DEFAULT 0 COMMENT '父角色ID',
+    `title` VARCHAR(32) NOT NULL DEFAULT '' COMMENT '角色标题',
+    `sort` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '排序值，越小越前',
+    `status` TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '状态：1启用，0禁用',
+    `intro` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '备注',
+    `is_last` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否末级角色',
+    `is_system` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否系统内置',
+    `create_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+    `update_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+    `delete_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '软删除时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='子站点角色表';
+
+CREATE TABLE IF NOT EXISTS `store_role_rule` (
+    `rule_id` INT UNSIGNED NOT NULL COMMENT '规则ID',
+    `role_id` BIGINT UNSIGNED NOT NULL COMMENT '角色ID(store_role.id)',
+    `create_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+    `update_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+    PRIMARY KEY (`rule_id`, `role_id`),
+    KEY `idx_role_id` (`role_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='子站点角色与规则关系表';
+
+CREATE TABLE IF NOT EXISTS `store_role_user` (
+    `user_id` BIGINT UNSIGNED NOT NULL COMMENT '用户ID(store_user.id)',
+    `role_id` BIGINT UNSIGNED NOT NULL COMMENT '角色ID(store_role.id)',
+    `create_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+    `update_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+    UNIQUE KEY `uk_user_role` (`user_id`, `role_id`),
+    KEY `idx_role_id` (`role_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='子站点用户与角色关系表';
+
+CREATE TABLE IF NOT EXISTS `store_rule` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '规则ID',
+    `site_id` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '站点ID，关联 website.id',
+    `pid` INT NOT NULL DEFAULT 0 COMMENT '父规则ID',
+    `title` VARCHAR(80) NOT NULL DEFAULT '' COMMENT '规则名称',
+    `name` VARCHAR(80) NOT NULL DEFAULT '' COMMENT '规则唯一标识',
+    `type` TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '规则类型',
+    `sort` INT NOT NULL DEFAULT 0 COMMENT '排序值，越小越前',
+    `status` TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '状态：1正常，0禁用',
+    `is_last` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否末级规则',
+    `is_menu` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否菜单',
+    `is_system` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否系统内置',
+    `condition` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '条件表达式',
+    `create_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+    `update_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='子站点权限规则表';
+
+CREATE TABLE IF NOT EXISTS `store_user` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `site_id` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '站点ID，关联 website.id',
+    `mobile` VARCHAR(20) NOT NULL DEFAULT '' COMMENT '手机号，唯一登录标识',
+    `password` VARCHAR(255) NOT NULL COMMENT '密码哈希(password_hash)',
+    `nickname` VARCHAR(32) NOT NULL DEFAULT '' COMMENT '显示昵称',
+    `register_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '注册时间',
+    `avatar` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '头像URL',
+    `role_id` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '角色ID(store_role.id，0=未分配)',
+    `status` TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '状态：1启用，0禁用',
+    `intro` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '备注',
+    `sort` INT NOT NULL DEFAULT 0 COMMENT '排序值，越小越前',
+    `create_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+    `update_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+    `delete_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '软删除时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_mobile` (`mobile`),
+    KEY `idx_role_id` (`role_id`),
+    KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='子站点账号表';
+
+INSERT IGNORE INTO `feedback_category` (`bid`, `bname`, `bzs`, `enter`, `mustenter`, `groupid`, `usernames`)
 VALUES (1, '默认反馈', '默认反馈分类', 'title,name,email,mycall,saytext', 'title,saytext', 0, ',admin,');
 
 INSERT IGNORE INTO `feedback` (`id`, `bid`, `title`, `saytext`, `name`, `email`, `mycall`, `ip`, `username`, `haveread`)
@@ -140,3 +218,9 @@ VALUES (1, 'microthink-framework', '', 'admin@example.com', 'mini,framework', 'A
 
 INSERT IGNORE INTO `setting` (`id`)
 VALUES (1);
+
+INSERT IGNORE INTO `product_category` (`id`, `name`, `description`, `sort`)
+VALUES (1, '默认分类', '默认商品分类', 0);
+
+INSERT IGNORE INTO `product` (`id`, `cid`, `name`, `subtitle`, `description`, `price`, `market_price`, `stock`, `unit`)
+VALUES (1, 1, '示例商品', 'framework demo', '示例商品描述', 99.00, 129.00, 100, '件');

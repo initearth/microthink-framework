@@ -64,10 +64,21 @@ microthink-framework/
 │  ├─ controller/
 │  │  ├─ Controller.php 后台鉴权基类
 │  │  ├─ admin/
-│  │  │  ├─ user/
-│  │  │  │  └─ Index.php
+│  │  │  ├─ feedback/
+│  │  │  │  ├─ Category.php
+│  │  │  │  └─ Feedback.php
+│  │  │  ├─ product/
+│  │  │  │  ├─ Category.php
+│  │  │  │  └─ Product.php
+│  │  │  ├─ store/
+│  │  │  │  ├─ Role.php
+│  │  │  │  └─ User.php
 │  │  │  ├─ Admin.php
-│  │  │  └─ Index.php
+│  │  │  ├─ Home.php
+│  │  │  ├─ Index.php
+│  │  │  ├─ Init.php
+│  │  │  ├─ Menu.php
+│  │  │  └─ Workbench.php
 │  │  ├─ docs/
 │  │  │  ├─ Index.php
 │  │  │  └─ Template.php
@@ -76,8 +87,13 @@ microthink-framework/
 │  │  └─ Feedback.php
 │  └─ view/
 │     ├─ admin/
-│     │  ├─ user/
-│     │  │  └─ index.html
+│     │  ├─ feedback/
+│     │  ├─ home/
+│     │  ├─ product/
+│     │  ├─ store/
+│     │  │  ├─ role/
+│     │  │  └─ user/
+│     │  ├─ workbench/
 │     │  ├─ index.html
 │     │  └─ login.html
 │     ├─ docs/
@@ -197,20 +213,32 @@ MySQL 数据库需要提前创建。
 | SQLite | `database/schema.sql` |
 | MySQL | `database/schema.mysql.sql` |
 
-当前包含 5 张表，按极简原则抽取核心字段（反馈相关表参考 EmpireCMS dbdoc80 的 `phome_enewsfeedback` 与 `phome_enewsfeedbackclass`）：
+当前包含 11 张表，按极简原则抽取核心字段（反馈相关表参考 EmpireCMS dbdoc80 的 `phome_enewsfeedback` 与 `phome_enewsfeedbackclass`）：
 
 | 表 | 说明 |
 |---|---|
-| `user` | 用户表 |
-| `category` | 反馈分类表（`bid`、`bname`、`bzs`、`enter`、`mustenter`、`groupid`、`usernames`） |
+| `feedback_category` | 反馈分类表（`bid`、`bname`、`bzs`、`enter`、`mustenter`、`groupid`、`usernames`） |
 | `feedback` | 信息反馈表（`bid`、`title`、`saytext`、`name`、`email`、`mycall`、`saytime`、`ip`、`haveread` 等） |
+| `product_category` | 商品分类表（`name`、`description`、`sort`、`status` 等） |
+| `product` | 商品表（`cid`、`name`、`subtitle`、`description`、`price`、`market_price`、`stock`、`sales`、`unit`、`image`、`status`、`sort` 等） |
 | `website` | 站点配置表（单行记录 `id = 1`：`site_name`、`site_url`、`admin_email`、`site_keywords`、`site_intro`、搜索与上传限制等） |
 | `setting` | 配置信息表（单行记录 `id = 1`：邮件发送 `mail_*`、短信发送 `sms_*`、反馈通知、时区、缓存与日志开关等） |
+| `store_role` | 子站点角色表（`site_id`、`pid`、`title`、`sort`、`status`、`is_last`、`is_system` 等） |
+| `store_role_rule` | 子站点角色与规则关系表（`rule_id`、`role_id`） |
+| `store_role_user` | 子站点用户与角色关系表（`user_id`、`role_id`） |
+| `store_rule` | 子站点权限规则表（`site_id`、`pid`、`title`、`name`、`type`、`condition`、`is_menu` 等） |
+| `store_user` | 子站点账号表（`site_id`、`mobile`、`password`、`nickname`、`role_id`、`status` 等） |
 
 关系：
 
 ```text
-feedback.bid           → category.bid
+feedback.bid           → feedback_category.bid
+product.cid            → product_category.id
+store_role_rule.rule_id → store_rule.id
+store_role_rule.role_id → store_role.id
+store_role_user.user_id → store_user.id
+store_role_user.role_id → store_role.id
+store_user.role_id     → store_role.id
 ```
 
 根据当前驱动导入对应的表结构脚本（含最小示例数据）：
@@ -307,10 +335,16 @@ return [
     'GET /admin/init' => [AdminInit::class, 'index'],
     'GET /admin/me' => [AdminIndex::class, 'me'],
     'GET /admin/menu' => [AdminIndex::class, 'menu'],
-    'GET /admin/users' => [AdminUsers::class, 'index'],
-    'GET /admin/users/items' => [AdminUsers::class, 'items'],
-    'POST /admin/users/save' => [AdminUsers::class, 'save'],
-    'POST /admin/users/delete/{id}' => [AdminUsers::class, 'delete'],
+    'GET /admin/store/user/index' => [AdminStoreUser::class, 'index'],
+    'GET /admin/store/user/create' => [AdminStoreUser::class, 'create'],
+    'GET /admin/store/user/items' => [AdminStoreUser::class, 'items'],
+    'POST /admin/store/user/save' => [AdminStoreUser::class, 'save'],
+    'POST /admin/store/user/delete/{id}' => [AdminStoreUser::class, 'delete'],
+    'GET /admin/store/role/index' => [AdminStoreRole::class, 'index'],
+    'GET /admin/store/role/create' => [AdminStoreRole::class, 'create'],
+    'GET /admin/store/role/items' => [AdminStoreRole::class, 'items'],
+    'POST /admin/store/role/save' => [AdminStoreRole::class, 'save'],
+    'POST /admin/store/role/delete/{id}' => [AdminStoreRole::class, 'delete'],
 ];
 ```
 
@@ -324,19 +358,25 @@ return [
 | `POST` | `/feedback` | 提交用户反馈 |
 | `GET` | `/users/{id}` | 用户详情 |
 | `GET` | `/admin/login` | 基于 MyTSA 的管理员登录界面（已登录时跳转 `/admin`） |
-| `POST` | `/admin/login` | 登录认证（校验 `user` 表密码并写入 PHP Session） |
+| `POST` | `/admin/login` | 登录认证（校验 `store_user` 表密码并写入 PHP Session） |
 | `POST` | `/admin/logout` | 退出登录并清空 Session |
 | `GET` | `/admin` | 基于 MyTSA 的 iframe 后台管理面板（需登录） |
 | `GET` | `/admin/init` | 后台面板初始化配置（来自 `config('init')`，需登录） |
 | `GET` | `/admin/me` | 当前登录状态校验（未登录返回 401） |
 | `GET` | `/admin/menu` | 后台侧边栏菜单数据 |
-| `GET` | `/admin/users` | 用户管理界面 |
-| `GET` | `/admin/users/items` | 用户列表接口（分页与搜索） |
-| `POST` | `/admin/users/save` | 新增或保存用户 |
-| `POST` | `/admin/users/delete/{id}` | 删除用户 |
+| `GET` | `/admin/store/user/index` | 子站点账号管理界面 |
+| `GET` | `/admin/store/user/create` | 新增或编辑账号界面 |
+| `GET` | `/admin/store/user/items` | 账号列表接口（分页与搜索） |
+| `POST` | `/admin/store/user/save` | 新增或保存账号 |
+| `POST` | `/admin/store/user/delete/{id}` | 软删除账号 |
+| `GET` | `/admin/store/role/index` | 角色管理界面 |
+| `GET` | `/admin/store/role/create` | 新增或编辑角色界面 |
+| `GET` | `/admin/store/role/items` | 角色列表接口（分页与搜索） |
+| `POST` | `/admin/store/role/save` | 新增或保存角色（含权限规则） |
+| `POST` | `/admin/store/role/delete/{id}` | 删除角色 |
 | `GET` | `/thumb/{path*}` | 按需生成图片缩略图 |
 
-默认管理员账号为 `admin / admin123`，密码以 `password_hash()` 哈希存储在 `user` 表；部署到生产环境后请及时修改。登录采用纯 Session 模式（不签发 token），登录状态通过 PHP Session 维持，后台页面与用户管理接口均需登录后访问。
+默认管理员账号为 `admin / admin`，密码以 `password_hash()` 哈希存储在 `store_user` 表；部署到生产环境后请及时修改。登录采用纯 Session 模式（不签发 token），登录状态通过 PHP Session 维持，后台页面与账号管理接口均需登录后访问。
 
 ## 缩略图
 
@@ -376,7 +416,7 @@ final class Admin
         $think = db();
 
         $rows = (array) $think->query(
-            'SELECT id, username, cid, create_time, update_time FROM user WHERE id = ?',
+            'SELECT id, mobile, nickname, role_id, create_time, update_time FROM store_user WHERE id = ?',
             [$id]
         );
 
@@ -792,7 +832,7 @@ return view('home/index', [
 
 ```text
 <?php foreach (db()->query(
-    'SELECT bid, bname FROM category ORDER BY bid ASC'
+    'SELECT bid, bname FROM feedback_category ORDER BY bid ASC'
 ) as $category): ?>
     <h2><?= e($category['bname']) ?></h2>
 

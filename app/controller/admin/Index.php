@@ -37,13 +37,16 @@ final class Index extends Controller
             return $admin;
         }
 
+        $role = (array) (db()->query('SELECT title FROM store_role WHERE id = ?', [(int) $admin['role_id']])[0] ?? []);
+        $mobile = (string) $admin['mobile'];
+
         return [
             'ok' => true,
             'user' => [
                 'id' => (int) $admin['id'],
-                'username' => (string) $admin['username'],
-                'title' => (string) ($admin['title'] !== '' ? $admin['title'] : $admin['username']),
-                'group' => (int) $admin['cid'] === 1 ? '超级管理员组' : '用户组',
+                'username' => $mobile,
+                'title' => (string) ((string) $admin['nickname'] !== '' ? $admin['nickname'] : $mobile),
+                'group' => (string) ($role['title'] ?? '用户组'),
             ],
         ];
     }

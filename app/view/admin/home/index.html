@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#20222A" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="no-referrer" />
+    <base href="/theme/admin/iframe/" />
+    <title>首页 - [!--siteName--]</title>
+    <meta name="renderer" content="webkit" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="../component/layui/css/layui.css" rel="stylesheet" media="all" />
+    <link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />
+    <link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />
+    <link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
+    <script src="../component/iframe/theme-bootstrap.js"></script>
+</head>
+
+<body class="iframe-container">
+    <div class="layui-card watermark">
+        <div class="layui-card-header">数据概览</div>
+        <div class="layui-card-body">
+            <div class="layui-row layui-col-space15">
+                <div class="layui-col-md3 layui-col-xs6">
+                    <div class="layui-card">
+                        <div class="layui-card-body">
+                            <div class="layui-font-12 layui-font-gray">用户总数</div>
+                            <div class="layui-font-24 layui-font-blue"><?= (int) $stats['users'] ?></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-col-md3 layui-col-xs6">
+                    <div class="layui-card">
+                        <div class="layui-card-body">
+                            <div class="layui-font-12 layui-font-gray">反馈分类</div>
+                            <div class="layui-font-24 layui-font-green"><?= (int) $stats['categories'] ?></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-col-md3 layui-col-xs6">
+                    <div class="layui-card">
+                        <div class="layui-card-body">
+                            <div class="layui-font-12 layui-font-gray">反馈总数</div>
+                            <div class="layui-font-24 layui-font-orange"><?= (int) $stats['feedbacks'] ?></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-col-md3 layui-col-xs6">
+                    <div class="layui-card">
+                        <div class="layui-card-body">
+                            <div class="layui-font-12 layui-font-gray">未读反馈</div>
+                            <div class="layui-font-24 layui-font-red"><?= (int) $stats['unread'] ?></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="layui-card watermark">
+        <div class="layui-card-header">最近反馈</div>
+        <div class="layui-card-body">
+            [t:if condition="$recent === []"]
+            <p class="layui-font-gray">暂无反馈记录。</p>
+            [t:else]
+            <table class="layui-table" lay-skin="line">
+                <thead>
+                <tr>
+                    <th style="width: 70px;">ID</th>
+                    <th>标题</th>
+                    <th style="width: 110px;">分类</th>
+                    <th style="width: 80px;">状态</th>
+                    <th style="width: 150px;">提交时间</th>
+                </tr>
+                </thead>
+                <tbody>
+                [t:loopr={$recent}]
+                <tr>
+                    <td>[!--id--]</td>
+                    <td>[!--title--]</td>
+                    <td>[!--bname--]</td>
+                    <td><span class="layui-badge [!--status_class--]">[!--status_text--]</span></td>
+                    <td>[!--saytime_text--]</td>
+                </tr>
+                [/t:loopr]
+                </tbody>
+            </table>
+            [/t:if]
+        </div>
+    </div>
+
+    <div class="layui-card watermark">
+        <div class="layui-card-header">快捷入口</div>
+        <div class="layui-card-body">
+            <div class="layui-btn-container">
+                <a class="layui-btn layui-btn-sm" data-tab-id="20" data-tab-url="{:url('/admin/store/user/index', [], false)}" data-tab-title="账号列表">账号列表</a>
+                <a class="layui-btn layui-btn-sm layui-btn-primary" data-tab-id="21" data-tab-url="{:url('/admin/store/user/create', [], false)}" data-tab-title="新增账号">新增账号</a>
+                <a class="layui-btn layui-btn-sm layui-btn-primary" data-tab-id="70" data-tab-url="{:url('/admin/store/role/index', [], false)}" data-tab-title="角色管理">角色管理</a>
+                <a class="layui-btn layui-btn-sm layui-btn-primary" data-tab-id="30" data-tab-url="{:url('/admin/feedback/category/index', [], false)}" data-tab-title="分类列表">分类列表</a>
+                <a class="layui-btn layui-btn-sm layui-btn-primary" data-tab-id="40" data-tab-url="{:url('/admin/feedback/index', [], false)}" data-tab-title="全部反馈">全部反馈</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="../component/layui/layui.js"></script>
+    <script src="../component/mytsa/module/storage.js"></script>
+    <script src="../component/iframe/iframe.js"></script>
+    <script src="../theme/iframe/js/workbench.js"></script>
+</body>
+</html>

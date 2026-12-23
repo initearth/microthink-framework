@@ -1,0 +1,119 @@
+<?php
+$category = is_array($category ?? null) ? $category : [];
+$isEdit = (int) ($category['id'] ?? 0) > 0;
+?>
+<!doctype html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#20222A" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="no-referrer" />
+    <base href="/theme/admin/iframe/" />
+    <title><?= $isEdit ? '编辑商品分类' : '新增商品分类' ?> - [!--siteName--]</title>
+    <meta name="renderer" content="webkit" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="../component/layui/css/layui.css" rel="stylesheet" media="all" />
+    <link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />
+    <link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />
+    <link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
+    <script src="../component/iframe/theme-bootstrap.js"></script>
+</head>
+
+<body class="iframe-container">
+    <div class="layui-card watermark">
+        <div class="layui-card-header"><?= $isEdit ? '编辑商品分类' : '新增商品分类' ?></div>
+        <div class="layui-card-body">
+            <form class="layui-form" id="product-category-form" lay-filter="product-category-form">
+                <input type="hidden" name="id" value="<?= (int) ($category['id'] ?? 0) ?>">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">分类名称</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="name" required lay-verify="required" maxlength="100"
+                               value="<?= e((string) ($category['name'] ?? '')) ?>"
+                               placeholder="请输入分类名称" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">分类描述</label>
+                    <div class="layui-input-block">
+                        <textarea name="description" maxlength="500" placeholder="选填" class="layui-textarea"><?= e((string) ($category['description'] ?? '')) ?></textarea>
+                    </div>
+                </div>
+                <div class="layui-row layui-col-space10">
+                    <div class="layui-col-md6">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">排序</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="sort" value="<?= (int) ($category['sort'] ?? 0) ?>" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-md6">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">状态</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="status" value="1" title="启用" <?= (int) ($category['status'] ?? 1) === 1 ? 'checked' : '' ?>>
+                                <input type="radio" name="status" value="0" title="停用" <?= (int) ($category['status'] ?? 1) === 0 ? 'checked' : '' ?>>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-block">
+                        <button type="submit" class="layui-btn" lay-submit lay-filter="product-category-save">保存</button>
+                        <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../component/layui/layui.js"></script>
+    <script src="../component/mytsa/module/storage.js"></script>
+    <script src="../component/iframe/iframe.js"></script>
+    <script>
+        layui.use(['form', 'jquery'], function () {
+            var form = layui.form;
+            var $ = layui.jquery;
+            var listUrl = "{:url('/admin/product/category', [], false)}";
+
+            form.on('submit(product-category-save)', function (data) {
+                $.ajax({
+                    url: "{:url('/admin/product/category/save', [], false)}",
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data.field),
+                    success: function (res) {
+                        if (res && res.ok) {
+                            layer.msg(res.message || '保存成功', { icon: 1 }, function () {
+                                if (window.parent !== window && window.parent.layui
+                                    && window.parent.layui.admin
+                                    && window.parent.layui.admin.instances
+                                    && window.parent.layui.admin.instances.tabPage) {
+                                    window.parent.layui.admin.instances.tabPage.changePage({
+                                        id: '50',
+                                        url: listUrl,
+                                        title: '商品分类',
+                                        close: true
+                                    });
+                                } else {
+                                    window.location.href = listUrl;
+                                }
+                            });
+                        } else {
+                            layer.msg((res && res.error) || '保存失败', { icon: 2 });
+                        }
+                    },
+                    error: function (xhr) {
+                        layer.msg((xhr.responseJSON && xhr.responseJSON.error) || '请求失败', { icon: 2 });
+                    }
+                });
+                return false;
+            });
+        });
+    </script>
+</body>
+</html>
