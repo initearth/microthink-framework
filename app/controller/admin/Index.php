@@ -4,21 +4,17 @@ declare(strict_types=1);
 
 namespace app\controller\admin;
 
+use app\controller\Controller;
 use microthink\Response;
-use microthink\View;
 
-final class Index
+final class Index extends Controller
 {
-    public function __construct(private View $view)
-    {
-    }
-
     public function index(): string|Response
     {
-        $admin = admin_user();
+        $admin = $this->requireAdmin(true);
 
-        if ($admin === null) {
-            return Response::redirect('/admin/login');
+        if ($admin instanceof Response) {
+            return $admin;
         }
 
         $think = db();
@@ -27,7 +23,7 @@ final class Index
             'SELECT site_name FROM website WHERE id = 1'
         )[0] ?? []);
 
-        return $this->view->render('admin/index', [
+        return $this->render('admin/index', [
             'siteName' => (string) ($site['site_name'] ?? 'microthink-framework'),
             'config' => config('init'),
         ]);
@@ -35,10 +31,10 @@ final class Index
 
     public function me(): array|Response
     {
-        $admin = admin_user();
+        $admin = $this->requireAdmin();
 
-        if ($admin === null) {
-            return Response::json(['error' => '未登录'], 401);
+        if ($admin instanceof Response) {
+            return $admin;
         }
 
         return [

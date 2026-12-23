@@ -4,21 +4,19 @@ declare(strict_types=1);
 
 namespace app\controller\admin\user;
 
+use app\controller\Controller;
 use microthink\Request;
 use microthink\Response;
-use microthink\View;
 use Throwable;
 
-final class Index
+final class Index extends Controller
 {
-    public function __construct(private View $view)
-    {
-    }
-
     public function index(): string|Response
     {
-        if (admin_user() === null) {
-            return Response::redirect('/admin/login');
+        $admin = $this->requireAdmin(true);
+
+        if ($admin instanceof Response) {
+            return $admin;
         }
 
         $think = db();
@@ -27,15 +25,17 @@ final class Index
             'SELECT site_name FROM website WHERE id = 1'
         )[0] ?? []);
 
-        return $this->view->render('admin/user/index', [
+        return $this->render('admin/user/index', [
             'siteName' => (string) ($site['site_name'] ?? 'microthink-framework'),
         ]);
     }
 
     public function items(Request $request): array|Response
     {
-        if (admin_user() === null) {
-            return Response::json(['error' => '未登录'], 401);
+        $admin = $this->requireAdmin();
+
+        if ($admin instanceof Response) {
+            return $admin;
         }
 
         $think = db();
@@ -70,8 +70,10 @@ final class Index
 
     public function save(Request $request): array|Response
     {
-        if (admin_user() === null) {
-            return Response::json(['error' => '未登录'], 401);
+        $admin = $this->requireAdmin();
+
+        if ($admin instanceof Response) {
+            return $admin;
         }
 
         $id = (int) $request->input('id', 0);
@@ -173,8 +175,10 @@ final class Index
 
     public function delete(int $id): array|Response
     {
-        if (admin_user() === null) {
-            return Response::json(['error' => '未登录'], 401);
+        $admin = $this->requireAdmin();
+
+        if ($admin instanceof Response) {
+            return $admin;
         }
 
         if ($id <= 0) {

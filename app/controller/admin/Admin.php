@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace app\controller\admin;
 
+use app\controller\Controller;
 use microthink\Request;
 use microthink\Response;
 
-final class Admin
+final class Admin extends Controller
 {
     public function login(): string|Response
     {
-        if (admin_user() !== null) {
+        if ($this->isAdmin()) {
             return Response::redirect('/admin');
         }
 
@@ -112,8 +113,14 @@ final class Admin
         ]);
     }
 
-    public function read(int $id): array
+    public function read(int $id): array|Response
     {
+        $admin = $this->requireAdmin();
+
+        if ($admin instanceof Response) {
+            return $admin;
+        }
+
         $think = db();
 
         $rows = (array) $think->query(

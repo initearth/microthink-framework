@@ -59,8 +59,10 @@ microthink-framework/
 │  └─ app.php
 ├─ app/
 │  ├─ .htaccess
+│  ├─ BaseController.php 控制器基类
 │  ├─ common.php
 │  ├─ controller/
+│  │  ├─ Controller.php 后台鉴权基类
 │  │  ├─ admin/
 │  │  │  ├─ user/
 │  │  │  │  └─ Index.php
@@ -381,6 +383,20 @@ final class Admin
 ```
 
 路由参数 `{id}` 会按方法参数名注入，并根据类型自动转换。
+
+也可继承 `app\BaseController`，由容器自动注入 `Request` 与 `View`，并提供 `render()`、`json()`、`redirect()`、`input()`、`db()` 快捷方法；后台控制器继承其子类 `app\controller\Controller`，可使用 `adminUser()`、`isAdmin()`、`requireAdmin()` 完成会话鉴权：
+
+```php
+use app\BaseController;
+
+final class Index extends BaseController
+{
+    public function index(): string
+    {
+        return $this->render('home/index', ['siteName' => 'microthink-framework']);
+    }
+}
+```
 
 ## 数据库操作
 
