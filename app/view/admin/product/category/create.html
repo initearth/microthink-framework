@@ -82,7 +82,7 @@ $isEdit = (int) ($category['id'] ?? 0) > 0;
 
             form.on('submit(product-category-save)', function (data) {
                 $.ajax({
-                    url: "{:url('admin/product.category/save', [], false)}",
+                    url: "{:url('admin/product.Category/save', [], false)}",
                     type: 'POST',
                     contentType: 'application/json',
                     data: JSON.stringify(data.field),

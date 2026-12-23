@@ -161,11 +161,11 @@ $isEdit = (int) ($product['id'] ?? 0) > 0;
         layui.use(['form', 'jquery'], function () {
             var form = layui.form;
             var $ = layui.jquery;
-            var listUrl = "{:url('admin/product.product/index', [], false)}";
+            var listUrl = "{:url('admin/product.Product/index', [], false)}";
 
             form.on('submit(product-save)', function (data) {
                 $.ajax({
-                    url: "{:url('admin/product.product/save', [], false)}",
+                    url: "{:url('admin/product.Product/save', [], false)}",
                     type: 'POST',
                     contentType: 'application/json',
                     data: JSON.stringify(data.field),

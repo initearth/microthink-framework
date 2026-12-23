@@ -25,11 +25,11 @@
             <div class="layui-form-toolbar" style="margin-bottom: 15px;">
                 <div class="layui-btn-container" style="display: inline-block;">
                     <a class="layui-btn layui-btn-sm [t:if condition="$haveread === ''"]layui-btn-normal[/t:if]"
-                       data-tab-id="40" data-tab-url="{:url('admin/feedback.feedback/index', [], false)}" data-tab-title="全部反馈">全部</a>
+                       data-tab-id="40" data-tab-url="{:url('admin/feedback.Feedback/index', [], false)}" data-tab-title="全部反馈">全部</a>
                     <a class="layui-btn layui-btn-sm [t:if condition="$haveread === '0'"]layui-btn-normal[/t:if]"
-                       data-tab-id="41" data-tab-url="{:url('admin/feedback.feedback/index', ['haveread' => 0], false)}" data-tab-title="未读反馈">未读</a>
+                       data-tab-id="41" data-tab-url="{:url('admin/feedback.Feedback/index', ['haveread' => 0], false)}" data-tab-title="未读反馈">未读</a>
                     <a class="layui-btn layui-btn-sm [t:if condition="$haveread === '1'"]layui-btn-normal[/t:if]"
-                       data-tab-id="42" data-tab-url="{:url('admin/feedback.feedback/index', ['haveread' => 1], false)}" data-tab-title="已读反馈">已读</a>
+                       data-tab-id="42" data-tab-url="{:url('admin/feedback.Feedback/index', ['haveread' => 1], false)}" data-tab-title="已读反馈">已读</a>
                 </div>
                 <div style="float: right;">
                     <select id="feedback-bid" class="layui-select" style="display: inline-block; width: 140px;">
@@ -71,9 +71,9 @@
             var $ = layui.jquery;
             var layer = layui.layer;
             var initialHaveread = "<?= e((string) ($haveread ?? '')) ?>";
-            var detailBase = "{:url('admin/feedback.feedback/detail', [], false)}";
-            var readBase = "{:url('admin/feedback.feedback/read', [], false)}";
-            var deleteBase = "{:url('admin/feedback.feedback/delete', [], false)}";
+            var detailBase = "{:url('admin/feedback.Feedback/detail', [], false)}";
+            var readBase = "{:url('admin/feedback.Feedback/read', [], false)}";
+            var deleteBase = "{:url('admin/feedback.Feedback/delete', [], false)}";
 
             function buildWhere() {
                 var where = {
@@ -88,7 +88,7 @@
 
             var tableIns = table.render({
                 elem: '#feedback-table',
-                url: "{:url('admin/feedback.feedback/items', [], false)}",
+                url: "{:url('admin/feedback.Feedback/items', [], false)}",
                 where: buildWhere(),
                 page: true,
                 limit: 10,

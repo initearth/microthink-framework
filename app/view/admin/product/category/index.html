@@ -26,7 +26,7 @@
                 <div class="layui-inline">
                     <button type="button" class="layui-btn layui-btn-sm"
                             data-tab-id="51"
-                            data-tab-url="{:url('admin/product.category/create', [], false)}"
+                            data-tab-url="{:url('admin/product.Category/create', [], false)}"
                             data-tab-title="新增商品分类">
                         <i class="layui-icon layui-icon-add-1"></i> 新增分类
                     </button>
@@ -51,7 +51,7 @@
 
     <script type="text/html" id="product-category-ops-tpl">
         <a class="layui-btn layui-btn-xs" data-tab-id="51"
-           data-tab-url="{:url('admin/product.category/create', [], false)}?id={{= d.id }}"
+           data-tab-url="{:url('admin/product.Category/create', [], false)}?id={{= d.id }}"
            data-tab-title="编辑商品分类">编辑</a>
         <button type="button" class="layui-btn layui-btn-danger layui-btn-xs" lay-event="delete">删除</button>
     </script>
@@ -64,11 +64,11 @@
         layui.use(['table', 'jquery', 'util'], function () {
             var table = layui.table;
             var $ = layui.jquery;
-            var deleteBase = "{:url('admin/product.category/delete', [], false)}";
+            var deleteBase = "{:url('admin/product.Category/delete', [], false)}";
 
             var tableIns = table.render({
                 elem: '#product-category-table',
-                url: "{:url('admin/product.category/items', [], false)}",
+                url: "{:url('admin/product.Category/items', [], false)}",
                 page: true,
                 limit: 10,
                 cols: [[
