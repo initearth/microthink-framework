@@ -6,7 +6,7 @@ namespace app\controller\docs;
 
 use microthink\View;
 
-final class Docs
+final class Index
 {
     public function __construct(private View $view)
     {
@@ -23,26 +23,10 @@ final class Docs
         );
         sort($configFiles);
 
-        $tables = $this->tables();
-
         return $this->view->render('docs/index', [
             'routes' => $routes,
             'configFiles' => $configFiles,
-            'tables' => $tables,
-        ]);
-    }
-
-    public function template(): string
-    {
-        $think = db();
-
-        $feedbacks = (array) $think->query(
-            'SELECT id, title, name, saytime FROM feedback ORDER BY id DESC LIMIT 20'
-        );
-
-        return $this->view->render('docs/template', [
-            'think' => $think,
-            'feedbacks' => $feedbacks,
+            'tables' => $this->tables(),
         ]);
     }
 

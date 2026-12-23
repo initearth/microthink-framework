@@ -40,9 +40,6 @@ microthink-framework/
 │  │  └─ js/login.js
 │  ├─ docs/
 │  │  └─ css/docs.css
-│  ├─ feedback/
-│  │  ├─ css/feedback.css
-│  │  └─ js/feedback.js
 │  ├─ index/
 │  │  ├─ css/index.css
 │  │  └─ js/index.js
@@ -63,13 +60,15 @@ microthink-framework/
 ├─ app/
 │  ├─ common.php
 │  ├─ controller/
+│  │  ├─ admin/
+│  │  │  └─ Admin.php
 │  │  ├─ docs/
-│  │  │  └─ Docs.php
+│  │  │  ├─ Index.php
+│  │  │  └─ Template.php
 │  │  ├─ install/
 │  │  │  └─ Install.php
 │  │  ├─ Index.php
 │  │  ├─ Thumbnail.php
-│  │  ├─ Admin.php
 │  │  └─ Feedback.php
 │  └─ view/
 │     ├─ admin/
@@ -77,8 +76,6 @@ microthink-framework/
 │     ├─ docs/
 │     │  ├─ index.php
 │     │  └─ template.php
-│     ├─ feedback/
-│     │  └─ index.php
 │     └─ install/
 │        ├─ index.php
 │        └─ complete.php
@@ -303,9 +300,8 @@ server {
 ```php
 return [
     'GET /' => [Index::class, 'index'],
-    'GET /docs' => [Docs::class, 'index'],
-    'GET /docs/template' => [Docs::class, 'template'],
-    'GET /feedback' => [Feedback::class, 'index'],
+    'GET /docs' => [DocsIndex::class, 'index'],
+    'GET /docs/template' => [DocsTemplate::class, 'index'],
     'POST /feedback' => [Feedback::class, 'submit'],
     'GET /users/{id}' => [Admin::class, 'read'],
     'GET /admin/login' => [Admin::class, 'login'],
@@ -320,7 +316,6 @@ return [
 | `GET` | `/` | 基于 layui 的首页视图（反馈、反馈分类与统计） |
 | `GET` | `/docs` | 基于 layui 的在线开发文档 |
 | `GET` | `/docs/template` | 原生 PHP 模板与灵动标签示例 |
-| `GET` | `/feedback` | 用户反馈提交页面 |
 | `POST` | `/feedback` | 提交用户反馈 |
 | `GET` | `/users/{id}` | 用户详情 |
 | `GET` | `/admin/login` | 管理员登录界面（认证尚未实现） |

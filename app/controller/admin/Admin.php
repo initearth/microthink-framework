@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace app\controller;
+namespace app\controller\admin;
 
 use microthink\Request;
 use microthink\Response;
