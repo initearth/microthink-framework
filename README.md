@@ -675,8 +675,10 @@ return view('index', ['feedbacks' => $feedbacks]);
 ```text
 [!--siteName--]            输出视图变量并自动 HTML 转义
 [!--!content--]            原样输出视图变量（仅用于可信 HTML）
-{:url('/admin/init')}      调用 PHP 函数并输出返回值（ThinkPHP 风格）
+{:url('/admin/init')}      调用 PHP 函数并输出返回值（ThinkPHP 风格，仅用于视图模板）
 ```
+
+`{:...}` 只在 `.html` 视图模板中编译；`config/*.php` 是 PHP 配置文件，直接调用助手函数即可，例如 `config/init.php` 中的 `'data' => url('admin/menu/index', [], false)`。
 
 也仍可直接使用原生 PHP：
 

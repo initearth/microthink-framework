@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use app\controller\Index;
 use app\controller\admin\Admin;
+use app\controller\admin\Home as AdminHome;
 use app\controller\admin\Init as AdminInit;
+use app\controller\admin\Menu as AdminMenu;
 use app\controller\admin\Index as AdminIndex;
 use app\controller\admin\user\Index as AdminUsers;
 use app\controller\docs\Index as DocsIndex;
@@ -26,6 +28,8 @@ return [
     'GET /admin/init' => [AdminInit::class, 'index'],
     'GET /admin/me' => [AdminIndex::class, 'me'],
     'GET /admin/menu' => [AdminIndex::class, 'menu'],
+    'GET /admin/menu/index' => [AdminMenu::class, 'index'],
+    'GET /admin/Home/index' => [AdminHome::class, 'index'],
     'GET /admin/login' => [Admin::class, 'login'],
     'POST /admin/login' => [Admin::class, 'doLogin'],
     'POST /admin/logout' => [Admin::class, 'logout'],

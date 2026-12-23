@@ -123,6 +123,7 @@ final class App
 
     private function __construct(private string $root)
     {
+        self::$instance = $this;
         $this->config = $this->loadConfig($root);
         $this->request = Request::capture();
         $this->container = new Container();
