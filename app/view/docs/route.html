@@ -1,0 +1,37 @@
+<?php
+if (!isset($routes) || !is_array($routes)) {
+    $routes = [];
+}
+?>
+<div class="layui-card docs-card" id="routes">
+    <div class="layui-card-header"><i class="layui-icon layui-icon-link"></i> 路由清单</div>
+    <div class="layui-card-body">
+        <p>路由集中定义在 <code>route/app.php</code>，采用 <code>METHOD /path</code> 显式数组映射，后台模块使用点号分级地址（<code>.</code> 后控制器类名首字母大写）。</p>
+        <table class="layui-table">
+            <thead>
+            <tr>
+                <th>方法</th>
+                <th>路径</th>
+                <th>处理器</th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($routes as $rule => $handler): ?>
+                <?php
+                $parts = explode(' ', trim((string) $rule), 2);
+                $method = $parts[0] ?? '';
+                $path = $parts[1] ?? '';
+                $target = is_array($handler)
+                    ? ((string) ($handler[0] ?? '')) . '::' . ((string) ($handler[1] ?? ''))
+                    : (is_string($handler) ? $handler : 'Closure');
+                ?>
+                <tr>
+                    <td><span class="layui-badge layui-bg-blue"><?= e($method) ?></span></td>
+                    <td><code><?= e($path) ?></code></td>
+                    <td><code><?= e($target) ?></code></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

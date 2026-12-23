@@ -1,0 +1,27 @@
+<?php
+if (!isset($helpers) || !is_array($helpers)) {
+    $helpers = [];
+}
+?>
+<div class="layui-card docs-card" id="helpers">
+    <div class="layui-card-header"><i class="layui-icon layui-icon-code-circle"></i> 助手函数</div>
+    <div class="layui-card-body">
+        <p>全局助手函数定义在 <code>app/common.php</code>，由 Composer <code>files</code> 自动加载。</p>
+        <table class="layui-table">
+            <thead>
+            <tr>
+                <th>函数</th>
+                <th>说明</th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($helpers as $helper): ?>
+                <tr>
+                    <td><code><?= e($helper[0]) ?></code></td>
+                    <td><?= e($helper[1]) ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

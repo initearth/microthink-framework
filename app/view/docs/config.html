@@ -1,0 +1,27 @@
+<?php
+if (!isset($configFiles) || !is_array($configFiles)) {
+    $configFiles = [];
+}
+?>
+<div class="layui-card docs-card" id="config">
+    <div class="layui-card-header"><i class="layui-icon layui-icon-set"></i> 配置文件</div>
+    <div class="layui-card-body">
+        <p>启动时自动加载 <code>config/*.php</code>，文件名即配置顶层键：</p>
+        <table class="layui-table">
+            <thead>
+            <tr>
+                <th>文件</th>
+                <th>读取示例</th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($configFiles as $file): ?>
+                <tr>
+                    <td><code>config/<?= e($file) ?>.php</code></td>
+                    <td><code>config('<?= e($file) ?>')</code></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

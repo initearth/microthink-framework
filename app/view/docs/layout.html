@@ -1,0 +1,64 @@
+<?php
+if (!isset($docMenu) || !is_array($docMenu)) {
+    $docMenu = [];
+}
+$active = (string) ($active ?? '');
+?>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>开发文档 - microthink-framework</title>
+    <link rel="stylesheet" href="/theme/ui/layui/css/layui.css">
+    <link rel="stylesheet" href="/theme/docs/css/docs.css">
+</head>
+<body class="docs-body">
+<header class="docs-header">
+    <div class="layui-container docs-nav-wrap">
+        <ul class="layui-nav docs-nav docs-nav-brand">
+            <li class="layui-nav-item">
+                <span class="docs-brand">
+                    <span class="docs-brand-mark">m</span>
+                    <span>microthink-framework</span>
+                </span>
+            </li>
+        </ul>
+        <ul class="layui-nav docs-nav" lay-filter="docs-nav">
+            <?php foreach ($docMenu as $item): ?>
+                <li class="layui-nav-item <?= $active === $item['id'] ? 'layui-this' : '' ?>">
+                    <a href="<?= e($item['url']) ?>"><?= e($item['title']) ?></a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+</header>
+
+<div class="layui-container docs-main">
+    <div class="layui-row layui-col-space20">
+        <aside class="layui-col-md3">
+            <div class="layui-card docs-card docs-sidebar">
+                <div class="layui-card-header">目录</div>
+                <div class="layui-card-body">
+                    <ul class="docs-menu">
+                        <?php foreach ($docMenu as $item): ?>
+                            <li><a href="<?= e($item['url']) ?>"><?= e($item['title']) ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            </div>
+        </aside>
+
+        <main class="layui-col-md9">
+            <?= $content ?>
+        </main>
+    </div>
+</div>
+
+<footer class="docs-footer">
+    <div class="layui-container">microthink-framework · 开发文档</div>
+</footer>
+
+<script src="/theme/ui/layui/layui.js"></script>
+</body>
+</html>

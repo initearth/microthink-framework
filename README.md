@@ -80,7 +80,12 @@ microthink-framework/
 │  │  │  ├─ Menu.php
 │  │  │  └─ Workbench.php
 │  │  ├─ docs/
-│  │  │  ├─ Index.php
+│  │  │  ├─ Config.php
+│  │  │  ├─ Database.php
+│  │  │  ├─ Docs.php 文档基类与共享数据
+│  │  │  ├─ Helper.php
+│  │  │  ├─ Index.php 框架概览
+│  │  │  ├─ Route.php
 │  │  │  └─ Template.php
 │  │  ├─ Index.php
 │  │  ├─ Thumbnail.php
@@ -97,7 +102,12 @@ microthink-framework/
 │     │  ├─ index.html
 │     │  └─ login.html
 │     ├─ docs/
-│     │  ├─ index.html
+│     │  ├─ layout.html 共享布局
+│     │  ├─ overview.html
+│     │  ├─ route.html
+│     │  ├─ config.html
+│     │  ├─ database.html
+│     │  ├─ helper.html
 │     │  └─ template.html
 │     └─ home/
 │        └─ index.html
@@ -325,7 +335,11 @@ server {
 return [
     'GET /' => [Index::class, 'index'],
     'GET /docs' => [DocsIndex::class, 'index'],
-    'GET /docs/template' => [DocsTemplate::class, 'index'],
+    'GET /docs.Route/index' => [DocsRoute::class, 'index'],
+    'GET /docs.Config/index' => [DocsConfig::class, 'index'],
+    'GET /docs.Database/index' => [DocsDatabase::class, 'index'],
+    'GET /docs.Helper/index' => [DocsHelper::class, 'index'],
+    'GET /docs.Template/index' => [DocsTemplate::class, 'index'],
     'POST /feedback' => [Feedback::class, 'submit'],
     'GET /users/{id}' => [Admin::class, 'read'],
     'GET /admin/login' => [Admin::class, 'login'],
@@ -377,9 +391,13 @@ return [
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| `GET` | `/` | 基于 layui 的首页反馈提交表单 |
-| `GET` | `/docs` | 基于 layui 的在线开发文档 |
-| `GET` | `/docs/template` | 原生 PHP 模板与灵动标签示例 |
+| `GET` | `/` | 基于 layui 的反馈提交表单（无其他菜单，文档与后台入口见 `/docs`） |
+| `GET` | `/docs` | 开发文档 - 框架概览 |
+| `GET` | `/docs.Route/index` | 开发文档 - 路由清单 |
+| `GET` | `/docs.Config/index` | 开发文档 - 配置文件 |
+| `GET` | `/docs.Database/index` | 开发文档 - 数据表 |
+| `GET` | `/docs.Helper/index` | 开发文档 - 助手函数 |
+| `GET` | `/docs.Template/index` | 开发文档 - 原生 PHP 模板与灵动标签示例 |
 | `POST` | `/feedback` | 提交用户反馈 |
 | `GET` | `/users/{id}` | 用户详情 |
 | `GET` | `/thumb/{path*}` | 按需生成图片缩略图 |

@@ -1,0 +1,49 @@
+<div class="layui-card docs-card" id="overview">
+    <div class="layui-card-header"><i class="layui-icon layui-icon-home"></i> 框架概览</div>
+    <div class="layui-card-body">
+        <p>参考 ThinkPHP8 分层思想的极简 PHP 框架，只保留请求到响应的最小闭环，支持 SQLite 与 MySQL。</p>
+        <div class="docs-badges">
+            <span class="layui-badge layui-bg-green">PHP 8.3+</span>
+            <span class="layui-badge layui-bg-blue">单一入口</span>
+            <span class="layui-badge layui-bg-blue">显式数组路由</span>
+            <span class="layui-badge layui-bg-blue">反射容器</span>
+            <span class="layui-badge layui-bg-blue">原生 PHP 视图</span>
+            <span class="layui-badge layui-bg-blue">闭包中间件</span>
+            <span class="layui-badge">无 ORM / 无 Facade</span>
+        </div>
+        <table class="layui-table" style="margin-top: 16px;">
+            <thead>
+            <tr>
+                <th>项目</th>
+                <th>数量</th>
+                <th>文档</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>路由规则</td>
+                <td><?= (int) ($routeCount ?? 0) ?></td>
+                <td><a href="{:url('docs.Route/index', [], false)}">查看路由清单</a></td>
+            </tr>
+            <tr>
+                <td>配置文件</td>
+                <td><?= (int) ($configCount ?? 0) ?></td>
+                <td><a href="{:url('docs.Config/index', [], false)}">查看配置文件</a></td>
+            </tr>
+            <tr>
+                <td>数据表</td>
+                <td><?= (int) ($tableCount ?? 0) ?></td>
+                <td><a href="{:url('docs.Database/index', [], false)}">查看数据表</a></td>
+            </tr>
+            <tr>
+                <td>助手函数与模板标签</td>
+                <td>—</td>
+                <td>
+                    <a href="{:url('docs.Helper/index', [], false)}">助手函数</a> ·
+                    <a href="{:url('docs.Template/index', [], false)}">模板与标签</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

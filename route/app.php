@@ -15,7 +15,11 @@ use app\controller\admin\product\Category as AdminProductCategories;
 use app\controller\admin\product\Product as AdminProducts;
 use app\controller\admin\store\Role as AdminStoreRole;
 use app\controller\admin\store\User as AdminStoreUser;
+use app\controller\docs\Config as DocsConfig;
+use app\controller\docs\Database as DocsDatabase;
+use app\controller\docs\Helper as DocsHelper;
 use app\controller\docs\Index as DocsIndex;
+use app\controller\docs\Route as DocsRoute;
 use app\controller\docs\Template as DocsTemplate;
 use app\controller\Feedback;
 use app\controller\Thumbnail;
@@ -23,7 +27,11 @@ use app\controller\Thumbnail;
 return [
     'GET /' => [Index::class, 'index'],
     'GET /docs' => [DocsIndex::class, 'index'],
-    'GET /docs/template' => [DocsTemplate::class, 'index'],
+    'GET /docs.Route/index' => [DocsRoute::class, 'index'],
+    'GET /docs.Config/index' => [DocsConfig::class, 'index'],
+    'GET /docs.Database/index' => [DocsDatabase::class, 'index'],
+    'GET /docs.Helper/index' => [DocsHelper::class, 'index'],
+    'GET /docs.Template/index' => [DocsTemplate::class, 'index'],
 
     'POST /feedback' => [Feedback::class, 'submit'],
 

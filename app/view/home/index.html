@@ -20,19 +20,11 @@ if (!isset($categories) || !is_array($categories)) {
     <div class="layui-container home-nav-wrap">
         <ul class="layui-nav home-nav home-nav-brand">
             <li class="layui-nav-item">
-                <a class="home-brand" href="/">
+                <span class="home-brand">
                     <span class="home-brand-mark">m</span>
                     <span>[!--siteName--]</span>
-                </a>
+                </span>
             </li>
-        </ul>
-        <ul class="layui-nav home-nav" lay-filter="home-nav">
-            <li class="layui-nav-item layui-this"><a href="/">首页</a></li>
-            <li class="layui-nav-item"><a href="/docs/template">模板示例</a></li>
-            <li class="layui-nav-item"><a href="/docs">开发文档</a></li>
-            <li class="layui-nav-item"><a href="/admin/store.User/index">用户管理</a></li>
-            <li class="layui-nav-item"><a href="/admin">后台管理</a></li>
-            <li class="layui-nav-item"><a href="/admin/login">后台登录</a></li>
         </ul>
     </div>
 </header>
@@ -46,8 +38,8 @@ if (!isset($categories) || !is_array($categories)) {
 </section>
 
 <main class="layui-container home-main">
-    <div class="layui-row layui-col-space20">
-        <div class="layui-col-md8">
+    <div class="layui-row">
+        <div class="layui-col-md10 layui-col-md-offset1">
             <div class="layui-card home-card">
                 <div class="layui-card-header"><i class="layui-icon layui-icon-edit"></i> 填写反馈内容</div>
                 <div class="layui-card-body">
@@ -127,26 +119,8 @@ if (!isset($categories) || !is_array($categories)) {
                 </div>
             </div>
         </div>
-
-        <aside class="layui-col-md4">
-            <div class="layui-card home-card">
-                <div class="layui-card-header"><i class="layui-icon layui-icon-tips"></i> 提交说明</div>
-                <div class="layui-card-body">
-                    <ul class="home-tips">
-                        <li>标题与内容为必填项，请尽量描述清楚。</li>
-                        <li>姓名、邮箱、电话为选填，方便后续联系回复。</li>
-                        <li>提交后会记录发布时间与来源 IP，默认标记为未读。</li>
-                        <li>表单通过 AJAX 提交到 <code>POST /feedback</code> 接口。</li>
-                    </ul>
-                </div>
-            </div>
-        </aside>
     </div>
 </main>
-
-<footer class="home-footer">
-    <div class="layui-container">[!--siteName--] · 基于 layui 构建</div>
-</footer>
 
 <script src="/theme/ui/layui/layui.js"></script>
 <script src="/theme/index/js/index.js"></script>

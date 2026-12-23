@@ -1,0 +1,22 @@
+<?php
+if (!isset($tables) || !is_array($tables)) {
+    $tables = [];
+}
+?>
+<div class="layui-card docs-card" id="database">
+    <div class="layui-card-header">
+        <i class="layui-icon layui-icon-table"></i> 数据表（<?= count($tables) ?>）
+    </div>
+    <div class="layui-card-body">
+        <?php if ($tables === []): ?>
+            <div class="docs-empty">数据库尚未初始化，请先导入 <code>database/schema.sql</code> 或 <code>database/schema.mysql.sql</code>。</div>
+        <?php else: ?>
+            <div class="docs-badges">
+                <?php foreach ($tables as $table): ?>
+                    <span class="layui-badge layui-bg-green"><?= e($table) ?></span>
+                <?php endforeach; ?>
+            </div>
+            <p class="docs-hint">全部数据访问统一通过 <code>db()-&gt;query($sql, $bindings)</code> 执行参数化 SQL。</p>
+        <?php endif; ?>
+    </div>
+</div>
