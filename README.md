@@ -688,10 +688,11 @@ return view('index', ['feedbacks' => $feedbacks]);
 
 ## 灵动标签
 
-模板提供两种循环标签：
+模板提供两种循环标签和一组条件标签：
 
 - `[t:loop]...[/t:loop]`：直接写 SQL 并循环输出
 - `[t:loopr={$var}]...[/t:loopr]`：循环控制器传入的数组变量，不执行 SQL
+- `[t:if]` / `[t:elseif]` / `[t:else]` / `[/t:if]`：条件分支
 
 ### SQL 循环 `[t:loop]`
 
@@ -763,6 +764,25 @@ return view('home/index', [
 ```
 
 标签编译为 `loopr()` 调用（底层复用同一套占位符渲染逻辑，不执行 SQL）。
+
+### 条件标签 `[t:if]`
+
+用于替换模板中的原生 PHP `if` 分支，语法：
+
+```text
+[t:if condition="$categories === []"]
+<option value="">暂无分类</option>
+[t:elseif condition="$count > 0"]
+[!--name--]
+[t:else]
+其他
+[/t:if]
+```
+
+- `condition` 为 PHP 表达式，可使用视图变量（如 `$categories === []`）；禁止出现 `;`、`?`、`<?`、`?>`，避免注入 PHP 语句。
+- `[t:elseif]` 可出现多次，`[t:else]` 可选且放在最后。
+- 条件标签先于循环与字段占位符编译，因此 `[t:if]` 体内可正常写 `[t:loopr]`、`[t:loop]`、`[!--field--]`、`{:func()}`。
+- 当前版本不支持 `[t:if]` 自身嵌套，也不支持在 `[t:loop]` / `[t:loopr]` 的循环体内部直接使用 `[t:if]`（循环体作为参数传给 `loop()` / `loopr()`）。
 
 ### 嵌套使用
 

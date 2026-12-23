@@ -59,9 +59,9 @@ if (!isset($categories) || !is_array($categories)) {
                                     [t:loopr={$categories}]
                                         <option value="[!--bid--]">[!--bname--]</option>
                                     [/t:loopr]
-                                    <?php if ($categories === []): ?>
+                                    [t:if condition="$categories === []"]
                                         <option value="">暂无分类</option>
-                                    <?php endif; ?>
+                                    [/t:if]
                                 </select>
                             </div>
                         </div>

@@ -71,6 +71,8 @@ final class View
 
     private function compileTags(string $source): string
     {
+        $source = $this->compileConditionTags($source);
+
         return preg_replace_callback(
             '/\[t:loopr=\{\s*\$([A-Za-z_][A-Za-z0-9_]*)\s*\}\](.*?)\[\/t:loopr\]'
             . '|\[t:loop\s+sql="(.*?)"(?:\s+bind(?:ings)?="(.*?)")?\s*\](.*?)\[\/t:loop\]'
@@ -113,6 +115,41 @@ final class View
                 }
 
                 return '<?= ' . $matches[8] . ' ?>';
+            },
+            $source
+        ) ?? $source;
+    }
+
+    private function compileConditionTags(string $source): string
+    {
+        return preg_replace_callback(
+            '/\[t:if\s+condition="(.*?)"\](.*?)\[\/t:if\]/s',
+            static function (array $matches): string {
+                $condition = trim($matches[1]);
+
+                if ($condition === '' || preg_match('/[;?]|<\?|\?>/', $condition) === 1) {
+                    return $matches[0];
+                }
+
+                $body = preg_replace_callback(
+                    '/\[t:elseif\s+condition="(.*?)"\]|\[t:else\]/',
+                    static function (array $branch): string {
+                        if (!isset($branch[1])) {
+                            return '<?php else: ?>';
+                        }
+
+                        $condition = trim($branch[1]);
+
+                        if ($condition === '' || preg_match('/[;?]|<\?|\?>/', $condition) === 1) {
+                            return $branch[0];
+                        }
+
+                        return '<?php elseif (' . $condition . '): ?>';
+                    },
+                    $matches[2]
+                ) ?? $matches[2];
+
+                return '<?php if (' . $condition . '): ?>' . $body . '<?php endif; ?>';
             },
             $source
         ) ?? $source;

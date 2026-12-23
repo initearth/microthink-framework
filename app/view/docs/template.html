@@ -9,6 +9,8 @@ $looprOpen = '[' . 't:loopr={$feedbacks}]';
 $looprClose = '[/' . 't:loopr]';
 $fieldOpen = '[' . '!--';
 $fieldClose = '--' . ']';
+$ifOpen = '[' . 't:if condition="$feedbacks === []"]';
+$ifClose = '[/' . 't:if]';
 ?>
 <!doctype html>
 <html lang="zh-CN">
@@ -51,6 +53,7 @@ $fieldClose = '--' . ']';
                         <li><a href="#php-template">原生 PHP 模板</a></li>
                         <li><a href="#field-placeholder">字段占位符</a></li>
                         <li><a href="#t-loop">灵动标签</a></li>
+                        <li><a href="#t-if">条件标签</a></li>
                         <li><a href="#think-var">全局 $think</a></li>
                     </ul>
                 </div>
@@ -104,6 +107,24 @@ $fieldClose = '--' . ']';
                     <pre><code><?= e($looprOpen) . "\n"
                         . e('<li>' . $fieldOpen . 'i' . $fieldClose . '. ' . $fieldOpen . 'title' . $fieldClose . '</li>') . "\n"
                         . e($looprClose) ?></code></pre>
+                </div>
+            </div>
+
+            <div class="layui-card docs-card" id="t-if">
+                <div class="layui-card-header"><i class="layui-icon layui-icon-cond-more"></i> 条件标签 [t:if]</div>
+                <div class="layui-card-body">
+                    <p>用 <code>[t:if]</code> / <code>[t:elseif]</code> / <code>[t:else]</code> / <code>[/t:if]</code> 替换原生 PHP 条件分支：</p>
+                    [t:if condition="$feedbacks === []"]
+                    <p>暂无反馈内容，欢迎提交第一条反馈。</p>
+                    [t:else]
+                    <p>当前共有 {:count($feedbacks)} 条示例反馈。</p>
+                    [/t:if]
+                    <pre><code><?= e($ifOpen) . "\n"
+                        . e('    <p>暂无反馈内容，欢迎提交第一条反馈。</p>') . "\n"
+                        . e('[t:else]') . "\n"
+                        . e('    <p>当前共有 {:count($feedbacks)} 条示例反馈。</p>') . "\n"
+                        . e($ifClose) ?></code></pre>
+                    <p>条件表达式中禁止 <code>;</code>、<code>?</code>、<code>&lt;?</code>、<code>?&gt;</code>；条件标签内可使用字段占位符与循环标签，但不支持条件标签自身嵌套。</p>
                 </div>
             </div>
 

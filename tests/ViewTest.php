@@ -92,4 +92,69 @@ final class ViewTest extends TestCase
 
         self::assertSame('', (new View($this->dir))->render('items', ['feedbacks' => null]));
     }
+
+    public function testConditionTags(): void
+    {
+        file_put_contents(
+            $this->dir . '/condition.html',
+            '[t:if condition="$categories === []"]'
+            . '<option value="">暂无分类</option>'
+            . '[t:elseif condition="$count > 0"]'
+            . '[!--name--]'
+            . '[t:else]'
+            . '其他'
+            . '[/t:if]'
+        );
+
+        $view = new View($this->dir);
+
+        self::assertSame(
+            '<option value="">暂无分类</option>',
+            $view->render('condition', ['categories' => [], 'count' => 0, 'name' => '<b>'])
+        );
+        self::assertSame(
+            '&lt;b&gt;',
+            $view->render('condition', ['categories' => [1], 'count' => 2, 'name' => '<b>'])
+        );
+        self::assertSame(
+            '其他',
+            $view->render('condition', ['categories' => [1], 'count' => 0, 'name' => '<b>'])
+        );
+    }
+
+    public function testConditionTagWithLoopr(): void
+    {
+        file_put_contents(
+            $this->dir . '/mixed.html',
+            '[t:if condition="$categories !== []"]'
+            . '[t:loopr={$categories}]<option value="[!--bid--]">[!--bname--]</option>[/t:loopr]'
+            . '[t:else]'
+            . '<option value="">暂无分类</option>'
+            . '[/t:if]'
+        );
+
+        $view = new View($this->dir);
+
+        self::assertSame(
+            '<option value="">暂无分类</option>',
+            $view->render('mixed', ['categories' => []])
+        );
+        self::assertSame(
+            '<option value="1">反馈</option>',
+            $view->render('mixed', ['categories' => [['bid' => 1, 'bname' => '反馈']]])
+        );
+    }
+
+    public function testConditionTagRejectsUnsafeCondition(): void
+    {
+        file_put_contents(
+            $this->dir . '/unsafe.html',
+            '[t:if condition="true); echo 1; //"]命中[/t:if]'
+        );
+
+        self::assertSame(
+            '[t:if condition="true); echo 1; //"]命中[/t:if]',
+            (new View($this->dir))->render('unsafe')
+        );
+    }
 }
