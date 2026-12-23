@@ -1,26 +1,17 @@
 <?php
-if (!isset($site) || !is_array($site)) {
-    $site = [];
-}
-if (!isset($feedbacks) || !is_array($feedbacks)) {
-    $feedbacks = [];
+if (!isset($siteName)) {
+    $siteName = 'microthink-framework';
 }
 if (!isset($categories) || !is_array($categories)) {
     $categories = [];
 }
-if (!isset($stats) || !is_array($stats)) {
-    $stats = [];
-}
-
-$siteName = (string) ($site['site_name'] ?? 'microthink-framework');
-$siteIntro = (string) ($site['site_intro'] ?? 'A minimal PHP framework');
 ?>
 <!doctype html>
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($siteName) ?></title>
+    <title>提交反馈 - <?= e($siteName) ?></title>
     <link rel="stylesheet" href="/theme/ui/layui/css/layui.css">
     <link rel="stylesheet" href="/theme/index/css/index.css">
 </head>
@@ -39,6 +30,8 @@ $siteIntro = (string) ($site['site_intro'] ?? 'A minimal PHP framework');
             <li class="layui-nav-item layui-this"><a href="/">首页</a></li>
             <li class="layui-nav-item"><a href="/docs/template">模板示例</a></li>
             <li class="layui-nav-item"><a href="/docs">开发文档</a></li>
+            <li class="layui-nav-item"><a href="/admin/users">用户管理</a></li>
+            <li class="layui-nav-item"><a href="/admin">后台管理</a></li>
             <li class="layui-nav-item"><a href="/admin/login">后台登录</a></li>
         </ul>
     </div>
@@ -46,126 +39,104 @@ $siteIntro = (string) ($site['site_intro'] ?? 'A minimal PHP framework');
 
 <section class="home-hero">
     <div class="layui-container">
-        <div class="layui-row layui-col-space20">
-            <div class="layui-col-md8">
-                <div class="home-hero-inner">
-                    <span class="home-hero-tag">ThinkPHP8 风格 · 极简闭环</span>
-                    <h1><?= e($siteName) ?></h1>
-                    <p><?= e($siteIntro) ?></p>
-                    <p class="home-hero-desc">
-                        只保留请求到响应的最小闭环：显式数组路由、反射容器、原生 PHP 视图与
-                        <code>Db::query()</code> 直写 SQL，默认 SQLite，支持 MySQL。
-                    </p>
-                    <div class="home-hero-actions">
-                        <a href="#home-feedback" class="layui-btn">查看反馈</a>
-                        <a href="/docs/template" class="layui-btn layui-btn-primary">灵动标签示例</a>
-                    </div>
-                </div>
-            </div>
-            <div class="layui-col-md4">
-                <div class="layui-row layui-col-space12">
-                    <div class="layui-col-xs6">
-                        <div class="home-stat">
-                            <div class="home-stat-num"><?= (int) ($stats['feedbacks'] ?? 0) ?></div>
-                            <div class="home-stat-label">反馈总数</div>
-                        </div>
-                    </div>
-                    <div class="layui-col-xs6">
-                        <div class="home-stat">
-                            <div class="home-stat-num"><?= (int) ($stats['unread'] ?? 0) ?></div>
-                            <div class="home-stat-label">未读反馈</div>
-                        </div>
-                    </div>
-                    <div class="layui-col-xs6">
-                        <div class="home-stat">
-                            <div class="home-stat-num"><?= (int) ($stats['categories'] ?? 0) ?></div>
-                            <div class="home-stat-label">反馈分类</div>
-                        </div>
-                    </div>
-                    <div class="layui-col-xs6">
-                        <div class="home-stat">
-                            <div class="home-stat-num"><?= (int) ($stats['users'] ?? 0) ?></div>
-                            <div class="home-stat-label">系统用户</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <span class="home-hero-tag">用户反馈</span>
+        <h1>告诉我们您的想法</h1>
+        <p>问题反馈、功能建议或使用体验都可以提交，我们会尽快查看。</p>
     </div>
 </section>
 
-<main class="layui-container home-main" id="home-feedback">
+<main class="layui-container home-main">
     <div class="layui-row layui-col-space20">
         <div class="layui-col-md8">
             <div class="layui-card home-card">
-                <div class="layui-card-header home-card-header">
-                    <span><i class="layui-icon layui-icon-list"></i> 最新反馈</span>
-                    <input type="text" id="home-search" class="layui-input home-search" placeholder="筛选标题或内容">
-                </div>
+                <div class="layui-card-header"><i class="layui-icon layui-icon-edit"></i> 填写反馈内容</div>
                 <div class="layui-card-body">
-                    <?php if ($feedbacks === []): ?>
-                        <div class="home-empty">暂无反馈数据。</div>
-                    <?php else: ?>
-                        <ul class="home-feedback-list" id="home-feedback-list">
-                            <?php foreach ($feedbacks as $feedback): ?>
-                                <?php
-                                $keyword = mb_strtolower(
-                                    (string) ($feedback['title'] ?? '') . ' ' . (string) ($feedback['saytext'] ?? '')
-                                );
-                                ?>
-                                <li class="home-feedback" data-keyword="<?= e($keyword) ?>">
-                                    <div class="home-feedback-meta">
-                                        <span class="layui-badge layui-bg-blue"><?= e($feedback['category_name'] ?? '未分类') ?></span>
-                                        <?php if ((int) ($feedback['haveread'] ?? 0) === 0): ?>
-                                            <span class="layui-badge layui-bg-orange">未读</span>
-                                        <?php endif; ?>
-                                        <time><?= date('Y-m-d', (int) ($feedback['saytime'] ?? time())) ?></time>
-                                        <span>#<?= (int) ($feedback['id'] ?? 0) ?></span>
+                    <form class="layui-form home-form" id="home-feedback-form" action="/feedback" method="post" lay-filter="home-feedback-form">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" for="bid">反馈分类</label>
+                            <div class="layui-input-block">
+                                <select name="bid" id="bid" required lay-verify="required">
+                                    <?php foreach ($categories as $category): ?>
+                                        <option value="<?= (int) $category['bid'] ?>"><?= e($category['bname']) ?></option>
+                                    <?php endforeach; ?>
+                                    <?php if ($categories === []): ?>
+                                        <option value="">暂无分类</option>
+                                    <?php endif; ?>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" for="title">标题</label>
+                            <div class="layui-input-block">
+                                <input type="text" id="title" name="title" required
+                                       lay-verify="required|title" maxlength="200"
+                                       placeholder="请输入反馈标题（不超过 200 字）" class="layui-input">
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item layui-form-text">
+                            <label class="layui-form-label" for="saytext">内容</label>
+                            <div class="layui-input-block">
+                                <textarea id="saytext" name="saytext" required
+                                          lay-verify="required|content" maxlength="5000"
+                                          placeholder="请详细描述您的问题或建议（不超过 5000 字）"
+                                          class="layui-textarea home-textarea"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" for="name">姓名</label>
+                            <div class="layui-input-block">
+                                <input type="text" id="name" name="name" maxlength="60"
+                                       placeholder="选填" autocomplete="name" class="layui-input">
+                            </div>
+                        </div>
+
+                        <div class="layui-row layui-col-space16">
+                            <div class="layui-col-md6">
+                                <div class="layui-form-item">
+                                    <label class="layui-form-label" for="email">邮箱</label>
+                                    <div class="layui-input-block">
+                                        <input type="email" id="email" name="email" maxlength="120"
+                                               lay-verify="email" placeholder="选填，便于回复" autocomplete="email"
+                                               class="layui-input">
                                     </div>
-                                    <h2 class="home-feedback-title"><?= e($feedback['title']) ?></h2>
-                                    <?php if (!empty($feedback['saytext'])): ?>
-                                        <p class="home-feedback-desc"><?= e($feedback['saytext']) ?></p>
-                                    <?php endif; ?>
-                                    <?php if (!empty($feedback['name'])): ?>
-                                        <p class="home-feedback-author">提交人：<?= e($feedback['name']) ?></p>
-                                    <?php endif; ?>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                        <div class="home-empty" id="home-empty" hidden>没有匹配的反馈</div>
-                    <?php endif; ?>
+                                </div>
+                            </div>
+                            <div class="layui-col-md6">
+                                <div class="layui-form-item">
+                                    <label class="layui-form-label" for="mycall">电话</label>
+                                    <div class="layui-input-block">
+                                        <input type="text" id="mycall" name="mycall" maxlength="60"
+                                               placeholder="选填" autocomplete="tel" class="layui-input">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item home-actions">
+                            <div class="layui-input-block">
+                                <button type="submit" class="layui-btn" lay-submit lay-filter="home-feedback-submit">
+                                    提交反馈
+                                </button>
+                                <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
 
         <aside class="layui-col-md4">
             <div class="layui-card home-card">
-                <div class="layui-card-header"><i class="layui-icon layui-icon-tree"></i> 反馈分类</div>
+                <div class="layui-card-header"><i class="layui-icon layui-icon-tips"></i> 提交说明</div>
                 <div class="layui-card-body">
-                    <?php if ($categories === []): ?>
-                        <div class="home-empty">暂无反馈分类</div>
-                    <?php else: ?>
-                        <ul class="home-category-list">
-                            <?php foreach ($categories as $category): ?>
-                                <li>
-                                    <span><?= e($category['bname']) ?></span>
-                                    <span class="layui-badge layui-bg-gray"><?= e($category['bid']) ?></span>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                    <?php endif; ?>
-                </div>
-            </div>
-
-            <div class="layui-card home-card">
-                <div class="layui-card-header"><i class="layui-icon layui-icon-app"></i> 框架特性</div>
-                <div class="layui-card-body">
-                    <ul class="home-feature-list">
-                        <li><i class="layui-icon layui-icon-ok-circle"></i> PHP 8.3+ 单一入口</li>
-                        <li><i class="layui-icon layui-icon-ok-circle"></i> 显式数组路由与反射容器</li>
-                        <li><i class="layui-icon layui-icon-ok-circle"></i> 原生 PHP 模板 + 灵动标签</li>
-                        <li><i class="layui-icon layui-icon-ok-circle"></i> SQLite / MySQL 双驱动</li>
-                        <li><i class="layui-icon layui-icon-ok-circle"></i> 基于 Glide 的按需缩略图</li>
+                    <ul class="home-tips">
+                        <li>标题与内容为必填项，请尽量描述清楚。</li>
+                        <li>姓名、邮箱、电话为选填，方便后续联系回复。</li>
+                        <li>提交后会记录发布时间与来源 IP，默认标记为未读。</li>
+                        <li>表单通过 AJAX 提交到 <code>POST /feedback</code> 接口。</li>
                     </ul>
                 </div>
             </div>
@@ -174,12 +145,7 @@ $siteIntro = (string) ($site['site_intro'] ?? 'A minimal PHP framework');
 </main>
 
 <footer class="home-footer">
-    <div class="layui-container">
-        <p>
-            <?= e($siteName) ?> · 基于 layui 构建 · JSON 接口：
-            <a href="/users/1">/users/1</a>
-        </p>
-    </div>
+    <div class="layui-container"><?= e($siteName) ?> · 基于 layui 构建</div>
 </footer>
 
 <script src="/theme/ui/layui/layui.js"></script>

@@ -1,0 +1,247 @@
+/* light.css：浅色模式默认配色与基础变量 */
+:root {
+	/* 全局主题色 */
+	--global-selected-color: #24262f;
+	--global-accent-color: #050505;
+	/* 角色拆分：品牌表面色与指示色分开，主题引擎按配色方案覆盖 */
+	--tsa-surface: var(--global-selected-color);
+	--tsa-indicator: var(--global-selected-color);
+	--palette-bg: var(--global-selected-color);
+	--palette-fg: #ffffff;
+	--global-tab-color: #e8e9ed;
+	--global-header-color: #ffffff;
+	--global-color-1: #e8e9ed;
+	--global-color-2: #8a8d99;
+	--global-color-3: #24262f;
+	--global-color-4: #171922;
+	--global-color-5: #1a1a1a;
+	--global-color-6: #d2d2d2;
+	--global-color-7: #cccccc;
+	--global-color-8: #c2c2c2;
+	--global-color-9: #aaaaaa;
+	--global-color-10: #939393;
+
+	/** 圆角度数 */
+	--global-border-radius: 4px;
+
+	/** 皮肤背景（独立于主题模式与配色方案，默认不加载） */
+	--skin-image: none;
+	--skin-logo-alpha: 1;
+	--skin-menu-alpha: 1;
+	--skin-header-alpha: 1;
+	--skin-tabs-alpha: 1;
+	--skin-header-tab-alpha: 1;
+	--skin-body-alpha: 1;
+	--skin-alpha: 1;
+	--iframe-skin-alpha: 1;
+
+	/* 配色方案 · 顶栏 header */
+	--tsa-header: #ffffff;
+	--tsa-header-text: #141414;
+	--tsa-header-href-text: #141414;
+	--tsa-header-hover-bg: rgba(0, 0, 0, 0.04);
+
+	/* 配色方案 · 侧栏 side */
+	--tsa-side: #ffffff;
+	--tsa-side-text: #1a1a1a;
+	--tsa-side-border: rgba(0, 0, 0, 0.08);
+	--tsa-side-menu-text: #1a1a1a;
+	--tsa-side-href-text: #1a1a1a;
+	--tsa-menu-hover-bg: rgba(0, 0, 0, 0.04);
+	--tsa-menu-active-bg: color-mix(in srgb, var(--global-selected-color) 12%, transparent);
+	--tsa-menu-active-fg: var(--global-selected-color);
+
+	/* 配色方案 · 标签栏 tabs */
+	--tsa-tab: #ffffff;
+	--tsa-tab-text: #24262f;
+	--tsa-tab-checked: #24262f;
+	--tsa-tab-border: rgba(0, 0, 0, 0.05);
+
+	/* 配色方案 · LOGO */
+	--tsa-logo: #171922;
+	--tsa-logo-text: #e8e9ed;
+
+	/* 配色方案 · 内容区与通用 */
+	--tsa-body-bg: #f7f7f9;
+	--tsa-card-bg: #ffffff;
+	--tsa-text: #141414;
+	--tsa-text-muted: rgba(20, 20, 20, 0.65);
+	--tsa-border-muted: rgba(0, 0, 0, 0.08);
+	--tsa-selected-text: #1a1a1a;
+	--tsa-selected-bg: #e8e9ed;
+	--tsa-selected-fg: #24262f;
+	--tsa-dropdown-text: rgba(26, 26, 26, 0.8);
+	--tsa-subtle-fill: rgba(0, 0, 0, 0.08);
+	--tsa-hover-fill: rgba(0, 0, 0, 0.12);
+
+	/* 基础主题色 */
+	--color-white: #ffffff;
+	--color-black: #000000;
+	--global-color-white: #fafafa;
+	--global-color-black: #333333;
+	--global-color-red-1: #fff1e8;
+	--global-color-red-2: #ffd7c0;
+	--global-color-red-3: #ffbb99;
+	--global-color-red-4: #ff9c71;
+	--global-color-red-5: #ff7a4a;
+	--global-color-red-6: #ff5722;
+	--global-color-red-7: #d23b15;
+	--global-color-red-8: #a6250b;
+	--global-color-red-9: #791404;
+	--global-color-red-10: #4d0800;
+	--global-color-blue-1: #e8f9ff;
+	--global-color-blue-2: #c0ecff;
+	--global-color-blue-3: #97dcff;
+	--global-color-blue-4: #6fcaff;
+	--global-color-blue-5: #46b5ff;
+	--global-color-blue-6: #1e9fff;
+	--global-color-blue-7: #1379d2;
+	--global-color-blue-8: #0a58a6;
+	--global-color-blue-9: #043a79;
+	--global-color-blue-10: #00214d;
+	--global-color-lightblue-1: #e8fdff;
+	--global-color-lightblue-2: #c1f4fb;
+	--global-color-lightblue-3: #9ceaf7;
+	--global-color-lightblue-4: #77ddf4;
+	--global-color-lightblue-5: #53cef0;
+	--global-color-lightblue-6: #31bdec;
+	--global-color-lightblue-7: #1f95c4;
+	--global-color-lightblue-8: #10709c;
+	--global-color-lightblue-9: #064e74;
+	--global-color-lightblue-10: #002f4d;
+	--global-color-layuigreen-1: #e8fff9;
+	--global-color-layuigreen-2: #b5f1e3;
+	--global-color-layuigreen-3: #87e3d1;
+	--global-color-layuigreen-4: #5dd6c1;
+	--global-color-layuigreen-5: #37c8b5;
+	--global-color-layuigreen-6: #16baaa;
+	--global-color-layuigreen-7: #0e9f95;
+	--global-color-layuigreen-8: #08837f;
+	--global-color-layuigreen-9: #036868;
+	--global-color-layuigreen-10: #004a4d;
+	--global-color-green-1: #e8fff2;
+	--global-color-green-2: #b5f1d1;
+	--global-color-green-3: #86e2b4;
+	--global-color-green-4: #5cd49c;
+	--global-color-green-5: #37c588;
+	--global-color-green-6: #16b777;
+	--global-color-green-7: #0e9c68;
+	--global-color-green-8: #088259;
+	--global-color-green-9: #036749;
+	--global-color-green-10: #004d38;
+	--global-color-orange-1: #fffce8;
+	--global-color-orange-2: #fff5ba;
+	--global-color-orange-3: #ffea8b;
+	--global-color-orange-4: #ffdc5d;
+	--global-color-orange-5: #ffcb2e;
+	--global-color-orange-6: #ffb800;
+	--global-color-orange-7: #d29000;
+	--global-color-orange-8: #a66c00;
+	--global-color-orange-9: #794b00;
+	--global-color-orange-10: #4d2d00;
+	--global-color-cyan-1: #e8f6ff;
+	--global-color-cyan-2: #b9cedd;
+	--global-color-cyan-3: #8fa7bb;
+	--global-color-cyan-4: #6a829a;
+	--global-color-cyan-5: #4a5f78;
+	--global-color-cyan-6: #2f4056;
+	--global-color-cyan-7: #223654;
+	--global-color-cyan-8: #162c51;
+	--global-color-cyan-9: #0b214f;
+	--global-color-cyan-10: #00174d;
+	--global-color-purple-1: #fde8ff;
+	--global-color-purple-2: #edbef4;
+	--global-color-purple-3: #dc97e8;
+	--global-color-purple-4: #c972dd;
+	--global-color-purple-5: #b651d1;
+	--global-color-purple-6: #a233c6;
+	--global-color-purple-7: #8120a8;
+	--global-color-purple-8: #631289;
+	--global-color-purple-9: #48076b;
+	--global-color-purple-10: #2f004d;
+	--global-color-black-1: #e8f8ff;
+	--global-color-black-2: #bfd0d8;
+	--global-color-black-3: #98a8b1;
+	--global-color-black-4: #73818a;
+	--global-color-black-5: #505b63;
+	--global-color-black-6: #2f363c;
+	--global-color-black-7: #23303c;
+	--global-color-black-8: #18293c;
+	--global-color-black-9: #0c213c;
+	--global-color-black-10: #00183c;
+	--global-color-gray-1: #fafafa;
+	--global-color-gray-2: #f6f6f6;
+	--global-color-gray-3: #eeeeee;
+	--global-color-gray-4: #e2e2e2;
+	--global-color-gray-5: #dddddd;
+	--global-color-gray-6: #d2d2d2;
+	--global-color-gray-7: #cccccc;
+	--global-color-gray-8: #c2c2c2;
+	--global-color-gray-9: #aaaaaa;
+	--global-color-gray-10: #939393;
+	--global-color-gray-11: #858585;
+	--global-color-gray-12: #7b7b7b;
+	--global-color-gray-13: #686868;
+	--global-color-primary: var(--global-color-layuigreen-6);
+	--global-color-primary-hover: var(--global-color-layuigreen-5);
+	--global-color-primary-active: var(--global-color-layuigreen-7);
+	--global-color-primary-disabled: var(--global-color-layuigreen-3);
+	--global-color-primary-light: var(--global-color-layuigreen-4);
+	--global-color-secondary: var(--global-color-green-6);
+	--global-color-secondary-hover: var(--global-color-green-5);
+	--global-color-secondary-active: var(--global-color-green-7);
+	--global-color-secondary-disabled: var(--global-color-green-3);
+	--global-color-secondary-light: var(--global-color-green-4);
+	--global-color-info: var(--global-color-lightblue-6);
+	--global-color-info-hover: var(--global-color-lightblue-5);
+	--global-color-info-active: var(--global-color-lightblue-7);
+	--global-color-info-disabled: var(--global-color-lightblue-3);
+	--global-color-info-light: var(--global-color-lightblue-4);
+	--global-color-normal: var(--global-color-blue-6);
+	--global-color-normal-hover: var(--global-color-blue-5);
+	--global-color-normal-active: var(--global-color-blue-7);
+	--global-color-normal-disabled: var(--global-color-blue-3);
+	--global-color-normal-light: var(--global-color-blue-4);
+	--global-color-warning: var(--global-color-orange-6);
+	--global-color-warning-hover: var(--global-color-orange-5);
+	--global-color-warning-active: var(--global-color-orange-7);
+	--global-color-warning-disabled: var(--global-color-orange-3);
+	--global-color-warning-light: var(--global-color-orange-4);
+	--global-color-success: var(--global-color-green-6);
+	--global-color-success-hover: var(--global-color-green-5);
+	--global-color-success-active: var(--global-color-green-7);
+	--global-color-success-disabled: var(--global-color-green-3);
+	--global-color-success-light: var(--global-color-green-4);
+	--global-color-danger: var(--global-color-red-6);
+	--global-color-danger-hover: var(--global-color-red-5);
+	--global-color-danger-active: var(--global-color-red-7);
+	--global-color-danger-disabled: var(--global-color-red-3);
+	--global-color-danger-light: var(--global-color-red-4);
+	--global-color-bg-1: #17171a;
+	--global-color-bg-2: #232324;
+	--global-color-bg-3: #2a2a2b;
+	--global-color-bg-4: #313132;
+	--global-color-bg-5: #373739;
+	--global-color-bg-white: #f6f6f6;
+	--global-color-text-1: rgba(255, 255, 255, 0.9);
+	--global-color-text-2: rgba(255, 255, 255, 0.7);
+	--global-color-text-3: rgba(255, 255, 255, 0.5);
+	--global-color-text-4: rgba(255, 255, 255, 0.3);
+	--global-color-border-1: #2e2e30;
+	--global-color-border-2: #484849;
+	--global-color-border-3: #5f5f60;
+	--global-color-border-4: #929293;
+	--global-color-fill-1: rgba(255, 255, 255, 0.04);
+	--global-color-fill-2: rgba(255, 255, 255, 0.08);
+	--global-color-fill-3: rgba(255, 255, 255, 0.12);
+	--global-color-fill-4: rgba(255, 255, 255, 0.16);
+	--global-color-hover: var(--global-color-fill-3);
+	--global-color-active: var(--global-color-fill-3);
+	--global-shadow-1:
+		0 4px 6px rgba(0, 0, 0, 0.06), 0 1px 10px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.12);
+	--global-shadow-2:
+		0 8px 10px rgba(0, 0, 0, 0.12), 0 3px 14px rgba(0, 0, 0, 0.1), 0 5px 5px rgba(0, 0, 0, 0.16);
+	--global-shadow-3:
+		0 16px 24px rgba(0, 0, 0, 0.14), 0 6px 30px rgba(0, 0, 0, 0.12),
+		0 8px 10px rgba(0, 0, 0, 0.2);
+}

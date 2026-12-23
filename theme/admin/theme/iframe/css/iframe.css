@@ -1,0 +1,403 @@
+*::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+*::-webkit-scrollbar-corner {
+	background: transparent;
+}
+
+/* 演示分组标题（如 request 页的多个文档小节） */
+.component-demo-group {
+	margin: 26px 0 14px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid;
+}
+
+.component-demo-group h2 {
+	margin: 0 0 4px;
+	font-size: 18px;
+}
+
+.component-demo-group p {
+	margin: 0;
+	font-size: 13px;
+}
+
+/* 颜色文档页：按 Layui 2.x 色系展示色板 */
+body[data-component='color'] .ws-docs-color > div > div,
+body[data-component='color'] .ws-docs-bgcolor > div {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-height: 82px;
+	padding: 16px 12px;
+	border-radius: 4px;
+	text-align: center;
+}
+
+body[data-component='color'] .ws-docs-color p {
+	margin: 0;
+	line-height: 1.8;
+}
+
+body[data-component='color'] .ws-docs-bgcolor > div {
+	flex-direction: row;
+	align-items: center;
+	min-height: 54px;
+	font-size: 14px;
+}
+
+body[data-component='color'] .ws-docs-color-desc {
+	margin: 14px 0 0;
+	line-height: 1.8;
+}
+
+body[data-component='color'] .component-demo-content .layui-elem-quote {
+	margin-bottom: 0;
+}
+
+/* 栅格文档页：沿用 Layui 官方示例布局 */
+body[data-component='grid'] .component-demo-content .layui-row {
+	margin-bottom: 11px;
+}
+
+body[data-component='grid'] .component-demo-content .layui-row:last-child {
+	margin-bottom: 0;
+}
+
+body[data-component='grid'] .grid-demo {
+	padding: 10px;
+	line-height: 50px;
+	text-align: center;
+}
+
+body[data-component='grid'] .grid-demo-note {
+	margin: 12px 0 0;
+}
+
+body[data-component='grid'] .component-demo-content .layui-elem-quote {
+	margin-bottom: 0;
+}
+
+body[data-component='grid'] pre.layui-code {
+	margin: 0;
+	padding: 12px;
+	overflow: auto;
+	border: 1px solid;
+	border-radius: 4px;
+	line-height: 1.8;
+}
+
+/* 动画文档页：沿用 Layui 官方圆形演示布局 */
+body[data-component='anim'] .anim-demo-grid > div {
+	padding: 16px;
+	text-align: center;
+}
+
+body[data-component='anim'] .anim-demo-grid .layui-anim {
+	width: 110px;
+	height: 110px;
+	margin: 0 auto 10px;
+	line-height: 110px;
+	text-align: center;
+	border-radius: 50%;
+	cursor: pointer;
+	user-select: none;
+}
+
+body[data-component='anim'] .anim-demo-grid > div > div {
+	text-align: center;
+	white-space: nowrap;
+}
+
+/* 流加载文档页：沿用 Layui 官方信息流示例布局 */
+body[data-component='flow'] .component-demo-content .layui-card-body > div[id^='demo-flow-'] {
+	max-height: 280px;
+	overflow: auto;
+	border: 1px solid;
+	text-align: center;
+}
+
+body[data-component='flow'] .flow-item {
+	height: 72px;
+	line-height: 72px;
+}
+
+body[data-component='flow'] .layui-card-body > div[id^='demo-flow-'] img {
+	width: 47%;
+	height: 100px;
+	margin: 0 3px 5px 0;
+	object-fit: cover;
+	border: none;
+}
+
+/* 请求模块演示页：日志输出区布局 */
+body[data-component='request'] .request-demo-log {
+	padding: 10px 12px;
+	border: 1px solid;
+	border-radius: 4px;
+	line-height: 1.9;
+	word-break: break-all;
+}
+
+body[data-component='request'] .request-demo-controls {
+	margin-bottom: 10px;
+}
+
+body[data-component='request'] .request-demo-controls .layui-btn {
+	margin-right: 8px;
+}
+
+body[data-component='request'] .request-demo-log:empty::after {
+	content: '执行中…';
+}
+
+/* 请求模块 Guide 页：请求控制台布局 */
+body[data-component='request'] .request-pg-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+
+body[data-component='request'] .request-pg-method {
+	width: 110px;
+	flex: none;
+}
+
+body[data-component='request'] .request-pg-row .request-pg-url {
+	flex: 1;
+	min-width: 240px;
+	width: auto;
+}
+
+body[data-component='request'] .request-pg-tuning {
+	font-size: 13px;
+}
+
+body[data-component='request'] .request-pg-tuning label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-right: 16px;
+}
+
+body[data-component='request'] .request-pg-tuning .layui-input {
+	width: 120px;
+	height: 30px;
+	padding: 2px 8px;
+}
+
+body[data-component='request'] .request-pg-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+}
+
+body[data-component='request'] .request-pg-params {
+	width: 100%;
+	min-height: 68px;
+	font-family: Consolas, Monaco, monospace;
+	font-size: 12px;
+	resize: vertical;
+}
+
+body[data-component='request'] .request-pg-progress {
+	height: 6px;
+	border-radius: 3px;
+	overflow: hidden;
+	margin-bottom: 10px;
+}
+
+body[data-component='request'] .request-pg-progress-inner {
+	height: 100%;
+	width: 0;
+	transition: width 0.15s;
+}
+
+body[data-component='request'] .request-pg-status {
+	margin-bottom: 10px;
+}
+
+body[data-component='request'] .request-pg-history-item {
+	padding: 4px 0;
+	border-top: 1px dashed;
+	font-size: 12px;
+}
+
+/* 工作台：以 Workbench 为核心的仪表盘 */
+body[data-component='workbench'] .workbench-hero {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 15px;
+	padding: 20px 22px;
+	border: 1px solid var(--iframe-border-muted);
+	border-radius: 4px;
+	background: linear-gradient(
+		120deg,
+		color-mix(in srgb, var(--iframe-primary) 14%, var(--iframe-card-bg)),
+		var(--iframe-card-bg)
+	);
+}
+
+body[data-component='workbench'] .workbench-hero h1 {
+	margin: 10px 0 4px;
+	font-size: 24px;
+	font-weight: 600;
+}
+
+body[data-component='workbench'] .workbench-hero p {
+	margin: 0;
+	color: var(--iframe-muted-text);
+	font-size: 13px;
+}
+
+body[data-component='workbench'] .workbench-hero-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+body[data-component='workbench'] .workbench-stat .layui-card-body {
+	padding: 18px;
+}
+
+body[data-component='workbench'] .workbench-stat-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	color: var(--iframe-muted-text);
+	font-size: 12px;
+}
+
+body[data-component='workbench'] .workbench-stat-top .layui-icon {
+	color: var(--iframe-primary);
+	font-size: 18px;
+}
+
+body[data-component='workbench'] .workbench-stat-value {
+	margin-top: 8px;
+	font-size: 26px;
+	font-weight: 600;
+}
+
+body[data-component='workbench'] .workbench-stat-trend {
+	margin-top: 6px;
+	color: var(--iframe-muted-text);
+	font-size: 12px;
+}
+
+body[data-component='workbench'] .workbench-stat-trend .layui-icon {
+	color: var(--iframe-primary);
+}
+
+body[data-component='workbench'] .workbench-trend-down .layui-icon {
+	color: var(--iframe-danger);
+}
+
+body[data-component='workbench'] .workbench-card-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+body[data-component='workbench'] .workbench-card-header span:last-child {
+	color: var(--iframe-muted-text);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+body[data-component='workbench'] .workbench-table td {
+	vertical-align: middle;
+}
+
+body[data-component='workbench'] .workbench-strong {
+	font-weight: 600;
+}
+
+body[data-component='workbench'] .workbench-progress-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 14px;
+}
+
+body[data-component='workbench'] .workbench-progress-row:last-child {
+	margin-bottom: 0;
+}
+
+body[data-component='workbench'] .workbench-progress-label {
+	width: 110px;
+	flex: none;
+	font-size: 13px;
+}
+
+body[data-component='workbench'] .workbench-progress-row .layui-progress {
+	flex: 1;
+	margin: 0;
+}
+
+body[data-component='workbench'] .workbench-progress-percent {
+	width: 40px;
+	color: var(--iframe-muted-text);
+	font-size: 12px;
+	text-align: right;
+}
+
+body[data-component='workbench'] .workbench-shortcuts {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+body[data-component='workbench'] .workbench-shortcuts .layui-btn {
+	margin: 0;
+}
+
+body[data-component='workbench'] .workbench-timeline .layui-timeline-item {
+	padding-top: 12px;
+}
+
+body[data-component='workbench'] .workbench-timeline .layui-timeline-axis {
+	color: var(--iframe-primary);
+}
+
+body[data-component='workbench'] .workbench-time {
+	margin-top: 4px;
+	color: var(--iframe-faint-text);
+	font-size: 12px;
+}
+
+body[data-component='workbench'] .workbench-notices {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+body[data-component='workbench'] .workbench-notice {
+	padding: 10px 12px;
+	border-radius: 4px;
+	background: var(--iframe-fill);
+	font-size: 13px;
+}
+
+@media (max-width: 768px) {
+	body[data-component='workbench'] .workbench-hero {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	body[data-component='workbench'] .workbench-shortcuts,
+	body[data-component='workbench'] .workbench-notices {
+		grid-template-columns: 1fr;
+	}
+}

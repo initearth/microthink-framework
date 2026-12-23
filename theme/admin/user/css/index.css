@@ -1,0 +1,118 @@
+.user-body {
+    background: #f5f7f9;
+    color: #232323;
+}
+
+.user-header {
+    background: #fff;
+    border-bottom: 1px solid #e9eef2;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .03);
+}
+
+.user-nav-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.user-nav,
+.user-nav .layui-nav-item > a {
+    background: transparent !important;
+    color: #333 !important;
+}
+
+.user-nav .layui-nav-item.layui-this > a,
+.user-nav .layui-nav-item > a:hover {
+    color: #009688 !important;
+}
+
+.user-nav .layui-nav-bar {
+    background: #009688 !important;
+}
+
+.user-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.user-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #009688;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.user-main {
+    margin-top: 24px;
+    margin-bottom: 32px;
+}
+
+.user-card {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, .05);
+}
+
+.user-card .layui-card-header .layui-icon {
+    margin-right: 6px;
+    color: #009688;
+}
+
+.user-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.user-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.user-search {
+    width: 280px;
+    height: 36px;
+    border-radius: 4px;
+}
+
+.user-form-actions {
+    padding-top: 8px;
+}
+
+.user-footer {
+    padding: 20px 0;
+    background: #fff;
+    border-top: 1px solid #e9eef2;
+    color: #888;
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .user-nav-wrap {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .user-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .user-search {
+        width: 100%;
+    }
+}

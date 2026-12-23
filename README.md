@@ -35,9 +35,17 @@ microthink-framework/
 ├─ robots.txt
 ├─ uploads/                缩略图源图目录
 ├─ theme/
-│  ├─ admin/
+│  ├─ admin/                 MyTSA iframe 后台模板与后台样式
+│  │  ├─ component/          layui / axios / mytsa 组件
+│  │  ├─ theme/              后台主题与样式
+│  │  ├─ api/                模板配置与菜单数据
+│  │  ├─ iframe/             模板内嵌示例页
+│  │  ├─ user/
+│  │  │  ├─ css/index.css
+│  │  │  └─ js/index.js
 │  │  ├─ css/login.css
-│  │  └─ js/login.js
+│  │  ├─ js/login.js
+│  │  └─ panel.html          后台面板参考模板
 │  ├─ docs/
 │  │  └─ css/docs.css
 │  ├─ index/
@@ -54,10 +62,16 @@ microthink-framework/
 ├─ route/
 │  └─ web.php
 ├─ app/
+│  ├─ config/
+│  │  ├─ init.php        MyTSA 后台面板初始化配置
+│  │  └─ menu.php        后台侧边栏菜单配置
 │  ├─ common.php
 │  ├─ controller/
 │  │  ├─ admin/
-│  │  │  └─ Admin.php
+│  │  │  ├─ user/
+│  │  │  │  └─ Index.php
+│  │  │  ├─ Admin.php
+│  │  │  └─ Index.php
 │  │  ├─ docs/
 │  │  │  ├─ Index.php
 │  │  │  └─ Template.php
@@ -66,6 +80,9 @@ microthink-framework/
 │  │  └─ Feedback.php
 │  └─ view/
 │     ├─ admin/
+│     │  ├─ user/
+│     │  │  └─ index.php
+│     │  ├─ index.php
 │     │  └─ login.php
 │     ├─ docs/
 │     │  ├─ index.php
@@ -262,6 +279,13 @@ return [
     'GET /users/{id}' => [Admin::class, 'read'],
     'GET /admin/login' => [Admin::class, 'login'],
     'POST /admin/login' => [Admin::class, 'doLogin'],
+    'GET /admin' => [AdminIndex::class, 'index'],
+    'GET /admin/me' => [AdminIndex::class, 'me'],
+    'GET /admin/menu' => [AdminIndex::class, 'menu'],
+    'GET /admin/users' => [AdminUsers::class, 'index'],
+    'GET /admin/users/items' => [AdminUsers::class, 'items'],
+    'POST /admin/users/save' => [AdminUsers::class, 'save'],
+    'POST /admin/users/delete/{id}' => [AdminUsers::class, 'delete'],
 ];
 ```
 
@@ -269,13 +293,20 @@ return [
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| `GET` | `/` | 基于 layui 的首页视图（反馈、反馈分类与统计） |
+| `GET` | `/` | 基于 layui 的首页反馈提交表单 |
 | `GET` | `/docs` | 基于 layui 的在线开发文档 |
 | `GET` | `/docs/template` | 原生 PHP 模板与灵动标签示例 |
 | `POST` | `/feedback` | 提交用户反馈 |
 | `GET` | `/users/{id}` | 用户详情 |
 | `GET` | `/admin/login` | 管理员登录界面（认证尚未实现） |
 | `POST` | `/admin/login` | 登录提交（当前返回 501） |
+| `GET` | `/admin` | 基于 MyTSA 的 iframe 后台管理面板 |
+| `GET` | `/admin/me` | 后台启动状态校验 |
+| `GET` | `/admin/menu` | 后台侧边栏菜单数据 |
+| `GET` | `/admin/users` | 用户管理界面 |
+| `GET` | `/admin/users/items` | 用户列表接口（分页与搜索） |
+| `POST` | `/admin/users/save` | 新增或保存用户 |
+| `POST` | `/admin/users/delete/{id}` | 删除用户 |
 | `GET` | `/thumb/{path*}` | 按需生成图片缩略图 |
 
 ## 缩略图

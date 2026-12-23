@@ -1,0 +1,155 @@
+/* MyTSA 对 Layui 的样式扩展：由 iframe 明暗模式变量驱动，底色与文字不随配色方案变化 */
+html {
+	--lay-color-primary: var(--global-selected-color, #24262f);
+}
+
+.iframe-container {
+	margin: 0px;
+	width: 100%;
+	padding: 10px;
+	box-sizing: border-box;
+	background-color: color-mix(
+		in srgb,
+		var(--iframe-body-bg, whitesmoke) calc(var(--skin-alpha, 1) * 100%),
+		transparent
+	);
+}
+
+html.mytsa-embedded body {
+	background-color: transparent;
+}
+
+body {
+	color: var(--iframe-text, rgba(0, 0, 0, 0.85));
+}
+
+.layui-card {
+	background-color: color-mix(
+		in srgb,
+		var(--iframe-card-bg, #ffffff) calc(var(--skin-alpha, 1) * 100%),
+		transparent
+	);
+	transition: background-color 0.3s;
+}
+
+.layui-card-header {
+	color: var(--iframe-text, rgba(0, 0, 0, 0.85));
+	border-bottom: 1px solid var(--iframe-border-muted, #eeeeee);
+}
+
+.layui-card-body {
+	color: var(--iframe-text, rgba(0, 0, 0, 0.85));
+}
+
+.layui-btn {
+	background-color: var(--global-selected-color, #24262f);
+}
+
+.layui-btn.layui-btn-primary:hover {
+	border-color: var(--global-selected-color, #24262f);
+}
+
+.layui-btn.layui-btn-normal {
+	background-color: #1e9fff !important;
+}
+
+.layui-btn.layui-btn-danger {
+	background-color: #ff5722 !important;
+}
+
+.layui-btn.layui-btn-warm {
+	background-color: #ffb800 !important;
+}
+
+.layui-btn.layui-btn-primary {
+	background-color: transparent;
+}
+
+.layui-progress-bar {
+	background-color: var(--global-selected-color, #24262f);
+}
+
+.layui-input:focus,
+.layui-textarea:focus {
+	border-color: var(--global-selected-color, #24262f) !important;
+}
+
+.layui-tab-brief > .layui-tab-title .layui-this {
+	color: var(--global-selected-color, #24262f);
+}
+
+.layui-tab-brief > .layui-tab-more li.layui-this:after,
+.layui-tab-brief > .layui-tab-title .layui-this:after {
+	border-bottom: 2px solid var(--global-selected-color, #24262f);
+}
+
+.title-colorpicker {
+	height: 26px;
+	width: 38px;
+}
+
+.layui-bg-white {
+	background: color-mix(
+		in srgb,
+		var(--iframe-card-bg, #ffffff) calc(var(--skin-alpha, 1) * 100%),
+		transparent
+	);
+}
+
+.layui-txt-bold {
+	font-weight: bold !important;
+}
+
+.padding-left {
+	padding-left: 15px !important;
+}
+
+.padding-right {
+	padding-right: 15px !important;
+}
+
+.layui-txt-red {
+	color: #ff5722 !important;
+}
+
+.layui-txt-orange {
+	color: #ffb800 !important;
+}
+
+.layui-txt-green {
+	color: var(--global-selected-color, #24262f) !important;
+}
+
+.layui-txt-cyan {
+	color: #2f4056 !important;
+}
+
+.layui-txt-blue {
+	color: #1e9fff !important;
+}
+
+.layui-txt-purple {
+	color: #a233c6 !important;
+}
+
+.layui-txt-black {
+	color: #2f363c !important;
+}
+
+.layui-txt-gray {
+	color: #5f5f5f !important;
+}
+
+.layui-table,
+.layui-table-view,
+.layui-table-header,
+.layui-table-page,
+.layui-table-tool,
+.layui-layer,
+.layui-layer-page .layui-layer-content {
+	background-color: color-mix(
+		in srgb,
+		var(--iframe-card-bg, #ffffff) calc(var(--skin-alpha, 1) * 100%),
+		transparent
+	);
+}

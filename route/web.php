@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use app\controller\Index;
 use app\controller\admin\Admin;
+use app\controller\admin\Index as AdminIndex;
+use app\controller\admin\user\Index as AdminUsers;
 use app\controller\docs\Index as DocsIndex;
 use app\controller\docs\Template as DocsTemplate;
 use app\controller\Feedback;
@@ -19,6 +21,13 @@ return [
     'GET /thumb/{path*}' => [Thumbnail::class, 'show'],
 
     'GET /users/{id}' => [Admin::class, 'read'],
+    'GET /admin' => [AdminIndex::class, 'index'],
+    'GET /admin/me' => [AdminIndex::class, 'me'],
+    'GET /admin/menu' => [AdminIndex::class, 'menu'],
     'GET /admin/login' => [Admin::class, 'login'],
     'POST /admin/login' => [Admin::class, 'doLogin'],
+    'GET /admin/users' => [AdminUsers::class, 'index'],
+    'GET /admin/users/items' => [AdminUsers::class, 'items'],
+    'POST /admin/users/save' => [AdminUsers::class, 'save'],
+    'POST /admin/users/delete/{id}' => [AdminUsers::class, 'delete'],
 ];

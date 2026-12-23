@@ -17,39 +17,16 @@ final class Index
         $think = db();
 
         $site = (array) ($think->query(
-            'SELECT site_name, site_intro FROM setting WHERE id = 1'
+            'SELECT site_name FROM setting WHERE id = 1'
         )[0] ?? []);
 
-        $feedbacks = (array) $think->query(
-            'SELECT f.id, f.bid, f.title, f.saytext, f.name, f.saytime, f.haveread, c.bname AS category_name
-             FROM feedback f
-             LEFT JOIN category c ON c.bid = f.bid
-             ORDER BY f.id DESC
-             LIMIT 10'
-        );
-
         $categories = (array) $think->query(
-            'SELECT bid, bname, bzs FROM category ORDER BY bid ASC LIMIT 12'
+            'SELECT bid, bname FROM category ORDER BY bid ASC'
         );
-
-        $stats = [
-            'feedbacks' => (int) ($think->query(
-                'SELECT COUNT(*) AS total FROM feedback'
-            )[0]['total'] ?? 0),
-            'unread' => (int) ($think->query(
-                'SELECT COUNT(*) AS total FROM feedback WHERE haveread = 0'
-            )[0]['total'] ?? 0),
-            'categories' => count($categories),
-            'users' => (int) ($think->query(
-                'SELECT COUNT(*) AS total FROM user'
-            )[0]['total'] ?? 0),
-        ];
 
         return $this->view->render('home/index', [
-            'site' => $site,
-            'feedbacks' => $feedbacks,
+            'siteName' => (string) ($site['site_name'] ?? 'microthink-framework'),
             'categories' => $categories,
-            'stats' => $stats,
         ]);
     }
 }
