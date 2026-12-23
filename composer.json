@@ -39,7 +39,7 @@
         "test": "@php vendor/bin/phpunit",
         "post-create-project-cmd": [
             "@php -r \"is_dir('uploads') || mkdir('uploads', 0775, true);\"",
-            "@php -r \"echo PHP_EOL . 'microthink-framework ready. Visit /install to complete setup.' . PHP_EOL . PHP_EOL;\""
+            "@php -r \"echo PHP_EOL . 'microthink-framework ready. Configure config/database.php and run php database/init.php.' . PHP_EOL . PHP_EOL;\""
         ]
     }
 }

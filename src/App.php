@@ -106,36 +106,12 @@ final class App
     public function run(): void
     {
         try {
-            $response = $this->requiresInstall()
-                ? $this->notInstalled($this->request)
-                : $this->handle($this->request);
+            $response = $this->handle($this->request);
         } catch (Throwable $e) {
             $response = $this->error($e);
         }
 
         $response->send();
-    }
-
-    private function requiresInstall(): bool
-    {
-        if (!(bool) $this->config('install.require_lock', true)) {
-            return false;
-        }
-
-        if (in_array($this->request->path(), ['/install', '/install/complete'], true)) {
-            return false;
-        }
-
-        return !is_file($this->root . '/database/install.lock');
-    }
-
-    private function notInstalled(Request $request): Response
-    {
-        if (in_array($request->method(), ['GET', 'HEAD'], true)) {
-            return Response::redirect('/install');
-        }
-
-        return Response::json(['error' => '系统尚未安装'], 503);
     }
 
     private function handle(Request $request): Response

@@ -40,7 +40,6 @@ $siteIntro = (string) ($site['site_intro'] ?? 'A minimal PHP framework');
             <li class="layui-nav-item"><a href="/docs/template">模板示例</a></li>
             <li class="layui-nav-item"><a href="/docs">开发文档</a></li>
             <li class="layui-nav-item"><a href="/admin/login">后台登录</a></li>
-            <li class="layui-nav-item"><a href="/install">安装向导</a></li>
         </ul>
     </div>
 </header>

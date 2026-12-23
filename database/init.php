@@ -46,12 +46,6 @@ try {
         $db->query($statement);
     }
 
-    $lockFile = $root . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'install.lock';
-
-    if (file_put_contents($lockFile, date('Y-m-d H:i:s')) === false) {
-        throw new \RuntimeException('无法写入 install.lock');
-    }
-
     $target = $driver === 'mysql'
         ? (string) ($dbConfig['host'] ?? '127.0.0.1') . '/' . (string) ($dbConfig['database'] ?? '')
         : (string) ($dbConfig['database'] ?? '');

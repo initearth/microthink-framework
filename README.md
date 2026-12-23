@@ -43,15 +43,11 @@ microthink-framework/
 │  ├─ index/
 │  │  ├─ css/index.css
 │  │  └─ js/index.js
-│  ├─ install/
-│  │  ├─ css/install.css
-│  │  └─ js/install.js
 │  └─ ui/layui/
 ├─ tests/
 ├─ config/
 │  ├─ app.php
 │  ├─ database.php
-│  ├─ install.php
 │  ├─ middleware.php
 │  ├─ thumb.php
 │  └─ view.php
@@ -65,8 +61,6 @@ microthink-framework/
 │  │  ├─ docs/
 │  │  │  ├─ Index.php
 │  │  │  └─ Template.php
-│  │  ├─ install/
-│  │  │  └─ Install.php
 │  │  ├─ Index.php
 │  │  ├─ Thumbnail.php
 │  │  └─ Feedback.php
@@ -76,9 +70,6 @@ microthink-framework/
 │     ├─ docs/
 │     │  ├─ index.php
 │     │  └─ template.php
-│     └─ install/
-│        ├─ index.php
-│        └─ complete.php
 ├─ database/
 │  ├─ schema.sql
 │  ├─ schema.mysql.sql
@@ -144,43 +135,6 @@ composer test
 
 GitHub Actions 会在 push 和 pull request 时自动执行同一命令。
 
-## Web 安装向导
-
-项目提供 Web 安装向导：
-
-```text
-/install
-```
-
-功能：
-
-- 检查 PHP 版本、PDO、JSON、数据库驱动、目录权限和 SQL 文件
-- 选择 SQLite 或 MySQL
-- 根据驱动导入 `schema.sql` 或 `schema.mysql.sql`
-- 自动写入 `config/database.php`，并将 `config/app.php` 的 `debug` 强制关闭
-- 创建 `database/install.lock` 防止重复安装
-- 默认仅允许 `127.0.0.1` / `::1` 访问安装向导，并校验随机安装令牌
-- 安装过程中只替换 `db` 配置段并强制关闭 `debug`，保留其余配置
-
-界面使用 `theme/ui/layui` 中的 layui，安装页样式和脚本位于：
-
-```text
-theme/install/css/install.css
-theme/install/js/install.js
-```
-
-启动后访问：
-
-```text
-http://127.0.0.1:8000/install
-```
-
-安装完成后如需重新安装，请先删除 `database/install.lock`。
-
-如需在受信任的内网环境中远程安装，可在 `config/install.php` 的 `allowed_ips` 中增加来源 IP。安装令牌会自动写入 `database/install.token` 并在安装完成后删除。
-
-应用启动时会检查 `database/install.lock`：未安装时，`GET` / `HEAD` 请求会跳转到 `/install`，其他请求返回 `503`。可通过 `install.require_lock => false` 关闭该检查。
-
 ## 数据库
 
 默认使用 SQLite：
@@ -233,8 +187,8 @@ feedback.bid           → category.bid
 php database/init.php
 ```
 
-该脚本会根据 `db.driver` 自动选择驱动和表结构脚本，并写入最小示例数据。
-SQLite 下会生成 `database/app.sqlite`，同时会创建 `database/install.lock`，因此初始化完成后应用即可正常访问。
+该脚本会根据 `database.driver` 自动选择驱动和表结构脚本，并写入最小示例数据。
+SQLite 下会生成 `database/app.sqlite`，初始化完成后应用即可正常访问。
 
 ## 运行
 
@@ -450,7 +404,6 @@ return Response::json(['ok' => true]);
 | `config/database.php` | `database` | SQLite / MySQL 连接参数 |
 | `config/view.php` | `view` | 原生 PHP 模板目录 |
 | `config/thumb.php` | `thumb` | 缩略图源目录、缓存目录、尺寸上限与预设 |
-| `config/install.php` | `install` | 安装锁检查与允许访问安装向导的 IP |
 | `config/middleware.php` | `middleware` | 闭包中间件数组 |
 
 因此 `config('app.debug')`、`config('database.driver')`、`config('thumb.presets.small.w')` 等点语法保持不变。新增配置文件只需在 `config/` 下放置返回数组的 `.php` 文件（文件名与顶层键对应）。
@@ -499,15 +452,6 @@ return [
 ```php
 return [
     'path' => __DIR__ . '/../app/view',
-];
-```
-
-`config/install.php`：
-
-```php
-return [
-    'require_lock' => true,
-    'allowed_ips' => ['127.0.0.1', '::1'],
 ];
 ```
 
