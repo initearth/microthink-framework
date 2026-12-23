@@ -38,7 +38,7 @@ final class HelperTest extends TestCase
         self::assertSame(app_path(), base_path());
         self::assertSame($root . 'extend' . DIRECTORY_SEPARATOR, extend_path());
         self::assertSame($root . 'config' . DIRECTORY_SEPARATOR, config_path());
-        self::assertSame($root, public_path());
+        self::assertSame($root . 'public' . DIRECTORY_SEPARATOR, public_path());
         self::assertSame($root . 'runtime' . DIRECTORY_SEPARATOR, runtime_path());
         self::assertSame($root . 'app' . DIRECTORY_SEPARATOR . 'controller' . DIRECTORY_SEPARATOR, app_path('controller'));
     }

@@ -41,7 +41,7 @@
     "scripts": {
         "test": "@php vendor/bin/phpunit",
         "post-create-project-cmd": [
-            "@php -r \"is_dir('uploads') || mkdir('uploads', 0775, true);\"",
+            "@php -r \"is_dir('public/uploads') || mkdir('public/uploads', 0775, true);\"",
             "@php -r \"echo PHP_EOL . 'microthink-framework ready. Configure config/database.php and import database/schema.sql (or schema.mysql.sql).' . PHP_EOL . PHP_EOL;\""
         ]
     }

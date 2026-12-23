@@ -48,10 +48,10 @@ function cache(?string $name = null, mixed $value = '', mixed $options = null, ?
     }
 
     if (is_array($options)) {
-        $expire = $options['expire'] ?? null;
+        $expire = $options['expire'] ?? config('cache.expire', 0);
         $tag = $options['tag'] ?? $tag;
     } else {
-        $expire = $options;
+        $expire = $options ?? config('cache.expire', 0);
     }
 
     return $cache->set($name, $value, is_numeric($expire) ? (int) $expire : null, $tag);
@@ -59,10 +59,12 @@ function cache(?string $name = null, mixed $value = '', mixed $options = null, ?
 
 function cookie(string $name, mixed $value = '', mixed $option = null): mixed
 {
+    $defaults = (array) config('cookie', []);
+
     if (is_array($option)) {
-        $options = array_change_key_case($option);
+        $options = array_merge($defaults, array_change_key_case($option));
     } else {
-        $options = $option === null ? [] : ['expire' => (int) $option];
+        $options = $option === null ? $defaults : array_merge($defaults, ['expire' => (int) $option]);
     }
 
     $expires = (int) ($options['expire'] ?? 0);
@@ -189,7 +191,13 @@ function input(string $key = '', mixed $default = null, string|array|null $filte
 
 function session(string|null $name = '', mixed $value = ''): mixed
 {
-    if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+    if (config('session.auto_start', true) && session_status() === PHP_SESSION_NONE && !headers_sent()) {
+        $sessionName = config('session.name');
+
+        if (is_string($sessionName) && $sessionName !== '') {
+            session_name($sessionName);
+        }
+
         session_start();
     }
 
@@ -304,7 +312,7 @@ function config_path(string $path = ''): string
 
 function public_path(string $path = ''): string
 {
-    return root_path($path);
+    return root_path('public' . ($path !== '' ? DIRECTORY_SEPARATOR . trim($path, DIRECTORY_SEPARATOR) : ''));
 }
 
 function runtime_path(string $path = ''): string

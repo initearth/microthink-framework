@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'source' => __DIR__ . '/../uploads',
-    'cache' => __DIR__ . '/../uploads/.cache',
+    'source' => __DIR__ . '/../public/uploads',
+    'cache' => __DIR__ . '/../public/uploads/.cache',
     'max_image_size' => 2000,
     'max_output_size' => 2000,
     'defaults' => [

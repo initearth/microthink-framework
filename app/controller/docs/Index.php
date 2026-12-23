@@ -16,7 +16,7 @@ final class Index
     {
         $root = dirname(__DIR__, 3);
 
-        $routes = (array) (require $root . '/route/web.php');
+        $routes = (array) (require $root . '/route/app.php');
         $configFiles = array_map(
             static fn (string $file): string => basename($file, '.php'),
             glob($root . '/config/*.php') ?: []

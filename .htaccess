@@ -1,19 +1,8 @@
-Options -Indexes
-
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-
-    RewriteCond %{HTTP:Authorization} .
-    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
-
-    RewriteRule ^uploads/\.cache/ - [F,L]
-
-    RewriteRule ^(?:vendor|src|app|config|database|route|extend|tests|\.git|\.github)(?:/|$) - [F,L]
-    RewriteRule ^(?:composer\.json|composer\.lock|phpunit\.xml\.dist|\.env|\.phpunit\.result\.cache)$ - [F,L]
-
-    RewriteRule ^thumb/ index.php [QSA,L]
-
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^ index.php [QSA,L]
+# 项目根目录不是 Web 根，禁止直接访问（Web 根为 public/）
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
 </IfModule>

@@ -65,7 +65,10 @@ final class App
 
     public function cache(): Cache
     {
-        return $this->cache ??= new Cache($this->root() . 'runtime' . DIRECTORY_SEPARATOR . 'cache');
+        return $this->cache ??= new Cache((string) $this->config(
+            'cache.path',
+            $this->root() . 'runtime' . DIRECTORY_SEPARATOR . 'cache'
+        ));
     }
 
     public function config(?string $key = null, mixed $default = null): mixed
@@ -170,7 +173,7 @@ final class App
 
     private function dispatch(Request $request): Response
     {
-        $router = new Router(require $this->root . '/route/web.php');
+        $router = new Router(require $this->root . '/route/app.php');
         $matched = $router->match($request->method(), $request->path());
 
         if ($matched === null) {

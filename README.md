@@ -9,7 +9,7 @@
 ## 特性
 
 - PHP 8.3+
-- 单一入口：`index.php`
+- 单一入口：`public/index.php`
 - 显式数组路由
 - `Request` / `Response` 对象
 - 极简 `Container`，支持构造函数注入和方法参数注入
@@ -30,42 +30,35 @@ microthink-framework/
 │     └─ tests.yml
 ├─ composer.json
 ├─ composer.lock
-├─ index.php
-├─ .htaccess
-├─ robots.txt
-├─ uploads/                缩略图源图目录
-├─ theme/
-│  ├─ admin/                 MyTSA iframe 后台模板与后台样式
-│  │  ├─ component/          layui / axios / mytsa 组件
-│  │  ├─ theme/              后台主题与样式
-│  │  ├─ api/                模板配置与菜单数据
-│  │  ├─ iframe/             模板内嵌示例页
-│  │  ├─ user/
-│  │  │  ├─ css/index.css
-│  │  │  └─ js/index.js
-│  │  ├─ css/login.css
-│  │  ├─ js/login.js
-│  │  └─ panel.html          后台面板参考模板
-│  ├─ docs/
-│  │  └─ css/docs.css
-│  ├─ index/
-│  │  ├─ css/index.css
-│  │  └─ js/index.js
-│  └─ ui/layui/
-├─ extend/               第三方扩展类库目录（PSR-0 自动加载）
+├─ .htaccess               项目根目录禁止直接访问
+├─ public/                 Web 根目录
+│  ├─ index.php            单一入口
+│  ├─ router.php           PHP 内置服务器路由脚本
+│  ├─ .htaccess
+│  ├─ robots.txt
+│  ├─ uploads/             缩略图源图目录
+│  └─ theme/               站点静态资源与模板
+│     ├─ admin/            MyTSA iframe 后台模板与后台样式
+│     ├─ docs/
+│     ├─ index/
+│     └─ ui/layui/
+├─ extend/                 第三方扩展类库目录（PSR-0 自动加载）
 ├─ tests/
 ├─ config/
 │  ├─ app.php
+│  ├─ cache.php
+│  ├─ cookie.php
 │  ├─ database.php
+│  ├─ init.php             MyTSA 后台面板初始化配置
+│  ├─ menu.php             后台侧边栏菜单配置
 │  ├─ middleware.php
+│  ├─ session.php
 │  ├─ thumb.php
 │  └─ view.php
 ├─ route/
-│  └─ web.php
+│  └─ app.php
 ├─ app/
-│  ├─ config/
-│  │  ├─ init.php        MyTSA 后台面板初始化配置
-│  │  └─ menu.php        后台侧边栏菜单配置
+│  ├─ .htaccess
 │  ├─ common.php
 │  ├─ controller/
 │  │  ├─ admin/
@@ -88,17 +81,23 @@ microthink-framework/
 │     ├─ docs/
 │     │  ├─ index.php
 │     │  └─ template.php
+│     └─ home/
+│        └─ index.php
 ├─ database/
 │  ├─ schema.sql
 │  ├─ schema.mysql.sql
+│  └─ app.sqlite（运行时生成）
 └─ src/
    ├─ App.php
+   ├─ Cache.php
    ├─ Container.php
+   ├─ Db.php
    ├─ Request.php
    ├─ Response.php
    ├─ Router.php
-   ├─ View.php
-   └─ Db.php
+   ├─ Validate.php
+   ├─ ValidateException.php
+   └─ View.php
 ```
 
 ## 安装
@@ -121,11 +120,11 @@ microthink-framework/
 composer create-project initearth/microthink-framework mt
 ```
 
-该命令会创建 `mt` 目录、安装依赖，并自动创建 `uploads` 缩略图目录。创建完成后进入目录并启动服务：
+该命令会创建 `mt` 目录、安装依赖，并自动创建 `public/uploads` 缩略图目录。创建完成后进入目录并启动服务：
 
 ```bash
 cd mt
-php -S 127.0.0.1:8000
+php -S 127.0.0.1:8000 -t public public/router.php
 ```
 
 ### 在已有目录安装
@@ -224,10 +223,17 @@ mysql -u root -p microthink < database/schema.mysql.sql
 
 ## 运行
 
-使用 PHP 内置服务器：
+使用 PHP 内置服务器（以 `public/` 为 Web 根目录，并使用项目内置路由脚本）：
 
 ```bash
-php -S 127.0.0.1:8000
+php -S 127.0.0.1:8000 -t public public/router.php
+```
+
+也可以先进入 `public/` 再启动：
+
+```bash
+cd public
+php -S 127.0.0.1:8000 router.php
 ```
 
 然后访问：
@@ -238,7 +244,7 @@ http://127.0.0.1:8000/
 
 ## Nginx 配置
 
-Nginx 不使用 `.htaccess`。部署时需要将网站根目录指向项目根目录，并让不存在的文件全部交给 `index.php` 处理，同时禁止访问 `vendor/`、`src/`、`app/`、`config/`、`database/`、`route/`、`tests/` 等内部目录。
+Nginx 不使用 `.htaccess`。部署时需要将网站根目录指向 `public/`，并让不存在的文件全部交给 `public/index.php` 处理；项目根目录的其它目录位于 Web 根之外，不会被直接访问。
 
 示例配置：
 
@@ -247,7 +253,7 @@ server {
     listen 80;
     server_name example.com;
 
-    root /var/www/microthink-framework;
+    root /var/www/microthink-framework/public;
     index index.php;
 
     charset utf-8;
@@ -281,7 +287,7 @@ server {
 
 ## 路由
 
-路由定义在 `route/web.php`：
+路由定义在 `route/app.php`：
 
 ```php
 return [
@@ -324,7 +330,7 @@ return [
 
 ## 缩略图
 
-基于 `league/glide` 的按需缩略图系统。源图目录为 `uploads`，生成的缓存写入 `uploads/.cache`。
+基于 `league/glide` 的按需缩略图系统。源图目录为 `public/uploads`，生成的缓存写入 `public/uploads/.cache`。
 
 URL 格式：
 
@@ -342,7 +348,7 @@ URL 格式：
 
 常用参数：`w`（宽）、`h`（高）、`fit`（裁剪模式）、`q`（质量）、`fm`（格式）、`p`（预设）。预设与默认参数在 `config/thumb.php` 中定义。
 
-Apache 下由 `.htaccess` 将 `/thumb/` 请求重写到入口文件，禁止直接访问 `uploads/.cache`，并拦截 `vendor/`、`src/`、`app/`、`config/`、`database/`、`route/`、`tests/` 等内部目录。Nginx 部署时需确保 `/thumb/` 请求同样交给 `index.php` 处理（现有的 `try_files` 配置已覆盖），并单独禁止访问内部目录。
+Apache 下由 `public/.htaccess` 将不存在的请求（含 `/thumb/`）重写到 `public/index.php`，并禁止直接访问 `public/router.php` 与 `public/uploads/.cache`；项目根目录 `.htaccess` 与 `app/.htaccess` 拒绝直接访问内部目录。Nginx 部署时需确保 `/thumb/` 请求同样交给 `public/index.php` 处理（现有的 `try_files` 配置已覆盖）。
 
 > 注意：缩略图生成依赖 GD 或 Imagick 扩展，请确保已在 `php.ini` 中启用。
 
@@ -447,10 +453,15 @@ return Response::json(['ok' => true]);
 | 文件 | 顶层键 | 说明 |
 |---|---|---|
 | `config/app.php` | `app.debug` | 应用调试开关 |
+| `config/cache.php` | `cache` | 文件缓存路径与默认过期时间 |
+| `config/cookie.php` | `cookie` | Cookie 默认过期、路径、域与 HttpOnly 等选项 |
 | `config/database.php` | `database` | SQLite / MySQL 连接参数 |
-| `config/view.php` | `view` | 原生 PHP 模板目录 |
-| `config/thumb.php` | `thumb` | 缩略图源目录、缓存目录、尺寸上限与预设 |
+| `config/init.php` | `init` | MyTSA 后台面板初始化配置 |
+| `config/menu.php` | `menu` | 后台侧边栏菜单配置 |
 | `config/middleware.php` | `middleware` | 闭包中间件数组 |
+| `config/session.php` | `session` | Session 自动启动与会话名 |
+| `config/thumb.php` | `thumb` | 缩略图源目录、缓存目录、尺寸上限与预设 |
+| `config/view.php` | `view` | 原生 PHP 模板目录 |
 
 因此 `config('app.debug')`、`config('database.driver')`、`config('thumb.presets.small.w')` 等点语法保持不变。`config()` 参考 ThinkPHP8 实现：无参返回全部配置，按 `.` 逐级查询（未命中返回默认值），`config('?app.debug')` 判断是否存在，传数组可批量设置或按第二参数指定一级配置名合并设置：
 
@@ -468,6 +479,37 @@ config(['debug' => true], 'app');          // 合并到 app 配置
 ```php
 return [
     'debug' => false,
+];
+```
+
+`config/cache.php`：
+
+```php
+return [
+    'path' => __DIR__ . '/../runtime/cache',
+    'expire' => 0,
+];
+```
+
+`config/cookie.php`：
+
+```php
+return [
+    'expire' => 0,
+    'path' => '/',
+    'domain' => '',
+    'secure' => false,
+    'httponly' => true,
+    'samesite' => 'Lax',
+];
+```
+
+`config/session.php`：
+
+```php
+return [
+    'auto_start' => true,
+    'name' => 'PHPSESSID',
 ];
 ```
 
@@ -514,8 +556,8 @@ return [
 
 ```php
 return [
-    'source' => __DIR__ . '/../uploads',
-    'cache' => __DIR__ . '/../uploads/.cache',
+    'source' => __DIR__ . '/../public/uploads',
+    'cache' => __DIR__ . '/../public/uploads/.cache',
     'max_image_size' => 2000,
     'max_output_size' => 2000,
     'defaults' => [
@@ -548,7 +590,7 @@ return [
 | `app_path($path)` | 当前应用目录（`app/`） |
 | `base_path($path)` | 应用基础目录（同 `app_path()`） |
 | `config_path($path)` | 应用配置目录（`config/`） |
-| `public_path($path)` | Web 根目录（项目已扁平化，等同 `root_path()`） |
+| `public_path($path)` | Web 根目录（`public/`） |
 | `root_path($path)` | 应用根目录 |
 | `runtime_path($path)` | 应用运行时目录（`runtime/`） |
 | `request()` | 获取当前 `Request` |
@@ -738,8 +780,8 @@ middleware1 after
 - 多应用
 - 多连接 / 多库同时访问
 - 模板引擎
-- 日志、缓存、队列、事件
-- Session、Cookie、文件上传
+- 日志、队列、事件
+- 文件上传
 - CLI、注解路由
 
 ## 一句话说明
