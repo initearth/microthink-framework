@@ -32,6 +32,20 @@ final class Docs
         ]);
     }
 
+    public function template(): string
+    {
+        $think = db();
+
+        $feedbacks = (array) $think->query(
+            'SELECT id, title, name, saytime FROM feedback ORDER BY id DESC LIMIT 20'
+        );
+
+        return $this->view->render('docs/template', [
+            'think' => $think,
+            'feedbacks' => $feedbacks,
+        ]);
+    }
+
     private function tables(): array
     {
         $think = db();

@@ -52,17 +52,4 @@ final class Index
             'stats' => $stats,
         ]);
     }
-
-    public function page(): string
-    {
-        $think = db();
-
-        $feedbacks = (array) $think->query(
-            'SELECT id, title, name, saytime FROM feedback ORDER BY id DESC LIMIT 20'
-        );
-
-        return $this->view->render('index', [
-            'feedbacks' => $feedbacks,
-        ]);
-    }
 }

@@ -35,7 +35,7 @@ $tagClose = '[/' . 't:loop]';
         <ul class="layui-nav docs-nav" lay-filter="docs-nav">
             <li class="layui-nav-item"><a href="/">首页</a></li>
             <li class="layui-nav-item layui-this"><a href="/docs">开发文档</a></li>
-            <li class="layui-nav-item"><a href="/page">模板示例</a></li>
+            <li class="layui-nav-item"><a href="/docs/template">模板示例</a></li>
             <li class="layui-nav-item"><a href="/admin/login">后台登录</a></li>
             <li class="layui-nav-item"><a href="/install">安装向导</a></li>
         </ul>
@@ -49,6 +49,7 @@ $tagClose = '[/' . 't:loop]';
                 <div class="layui-card-header">目录</div>
                 <div class="layui-card-body">
                     <ul class="docs-menu">
+                        <li><a href="/docs/template">模板示例</a></li>
                         <li><a href="#overview">框架概览</a></li>
                         <li><a href="#routes">路由清单</a></li>
                         <li><a href="#config">配置文件</a></li>

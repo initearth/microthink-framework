@@ -37,8 +37,9 @@ $siteIntro = (string) ($site['site_intro'] ?? 'A minimal PHP framework');
         </ul>
         <ul class="layui-nav home-nav" lay-filter="home-nav">
             <li class="layui-nav-item layui-this"><a href="/">首页</a></li>
-            <li class="layui-nav-item"><a href="/page">模板示例</a></li>
+            <li class="layui-nav-item"><a href="/docs/template">模板示例</a></li>
             <li class="layui-nav-item"><a href="/docs">开发文档</a></li>
+            <li class="layui-nav-item"><a href="/feedback">提交反馈</a></li>
             <li class="layui-nav-item"><a href="/admin/login">后台登录</a></li>
             <li class="layui-nav-item"><a href="/install">安装向导</a></li>
         </ul>
@@ -59,7 +60,7 @@ $siteIntro = (string) ($site['site_intro'] ?? 'A minimal PHP framework');
                     </p>
                     <div class="home-hero-actions">
                         <a href="#home-feedback" class="layui-btn">查看反馈</a>
-                        <a href="/page" class="layui-btn layui-btn-primary">灵动标签示例</a>
+                        <a href="/docs/template" class="layui-btn layui-btn-primary">灵动标签示例</a>
                     </div>
                 </div>
             </div>
