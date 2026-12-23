@@ -27,7 +27,7 @@ return [
 
     'POST /feedback' => [Feedback::class, 'submit'],
 
-    'GET /thumb/{path*}' => [Thumbnail::class, 'show'],
+    'GET /uploads/{path*}' => [Thumbnail::class, 'show'],
 
     'GET /users/{id}' => [Admin::class, 'read'],
     'GET /admin' => [AdminIndex::class, 'index'],
