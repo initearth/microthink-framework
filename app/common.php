@@ -340,6 +340,32 @@ function e(mixed $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
+function admin_user(): ?array
+{
+    $id = (int) session('admin_id');
+
+    if ($id <= 0) {
+        return null;
+    }
+
+    $rows = (array) db()->query(
+        'SELECT id, username, title, name, cid, disabled
+         FROM user WHERE id = ? LIMIT 1',
+        [$id]
+    );
+    $user = $rows[0] ?? null;
+
+    if (!is_array($user) || (int) $user['disabled'] === 1) {
+        session('admin_id', null);
+        session('admin_username', null);
+        session('admin_token', null);
+
+        return null;
+    }
+
+    return $user;
+}
+
 function loop(string $sql, array $bindings = [], string $template = ''): string
 {
     $rows = (array) db()->query($sql, $bindings);

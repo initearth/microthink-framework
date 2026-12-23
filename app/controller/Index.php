@@ -17,7 +17,7 @@ final class Index
         $think = db();
 
         $site = (array) ($think->query(
-            'SELECT site_name FROM setting WHERE id = 1'
+            'SELECT site_name FROM website WHERE id = 1'
         )[0] ?? []);
 
         $categories = (array) $think->query(

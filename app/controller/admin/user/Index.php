@@ -15,12 +15,16 @@ final class Index
     {
     }
 
-    public function index(): string
+    public function index(): string|Response
     {
+        if (admin_user() === null) {
+            return Response::redirect('/admin/login');
+        }
+
         $think = db();
 
         $site = (array) ($think->query(
-            'SELECT site_name FROM setting WHERE id = 1'
+            'SELECT site_name FROM website WHERE id = 1'
         )[0] ?? []);
 
         return $this->view->render('admin/user/index', [
@@ -28,8 +32,12 @@ final class Index
         ]);
     }
 
-    public function items(Request $request): array
+    public function items(Request $request): array|Response
     {
+        if (admin_user() === null) {
+            return Response::json(['error' => '未登录'], 401);
+        }
+
         $think = db();
 
         $page = max(1, (int) $request->input('page', 1));
@@ -62,6 +70,10 @@ final class Index
 
     public function save(Request $request): array|Response
     {
+        if (admin_user() === null) {
+            return Response::json(['error' => '未登录'], 401);
+        }
+
         $id = (int) $request->input('id', 0);
         $isUpdate = $id > 0;
         $username = trim((string) $request->input('username', ''));
@@ -161,6 +173,10 @@ final class Index
 
     public function delete(int $id): array|Response
     {
+        if (admin_user() === null) {
+            return Response::json(['error' => '未登录'], 401);
+        }
+
         if ($id <= 0) {
             return Response::json(['error' => '用户 ID 无效'], 422);
         }

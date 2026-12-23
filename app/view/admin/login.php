@@ -5,65 +5,244 @@ $error = isset($error) ? (string) $error : '';
 <!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>管理员登录 - <?= e($siteName) ?></title>
-    <link rel="stylesheet" href="/theme/ui/layui/css/layui.css">
-    <link rel="stylesheet" href="/theme/admin/css/login.css">
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <meta name="theme-color" content="#16b8aa" />
+    <base href="/theme/admin/" />
+    <title>登录 - <?= e($siteName) ?></title>
+    <link rel="stylesheet" href="component/layui/css/layui.css" />
+    <link rel="stylesheet" href="theme/login/css/login.css" />
 </head>
-<body class="admin-login-body">
-<div class="admin-login-wrap">
-    <div class="admin-login-card">
-        <div class="admin-login-brand">
-            <span class="admin-login-mark">m</span>
-            <span><?= e($siteName) ?></span>
+
+<body>
+    <div class="login-page">
+        <div class="login-theme-toggle" title="主题模式" aria-label="主题模式">
+            <div class="layui-form ws-header-theme" lay-filter="header-theme">
+                <input
+                    type="checkbox"
+                    name="theme-mode"
+                    id="ID-header-theme-mode-nav"
+                    lay-filter="header-theme-mode"
+                    lay-skin="switch"
+                    title=""
+                />
+                <div lay-checkbox="" class="theme-mode-icons">
+                    <i class="layui-icon layui-icon-moon"></i>|<i
+                        class="layui-icon layui-icon-light"
+                    ></i>
+                </div>
+            </div>
         </div>
-        <h1 class="admin-login-title">管理员登录</h1>
-        <p class="admin-login-subtitle">请输入管理员账号与密码以进入后台</p>
-
-        <?php if ($error !== ''): ?>
-            <div class="layui-elem-quote layui-quote-nm admin-login-error"><?= e($error) ?></div>
-        <?php endif; ?>
-
-        <form class="layui-form admin-login-form" action="/admin/login" method="post" lay-filter="admin-login-form">
-            <div class="layui-form-item">
-                <label class="layui-form-label" for="username">用户名</label>
-                <div class="layui-input-block">
-                    <input type="text" id="username" name="username" required
-                           lay-verify="required" autocomplete="username"
-                           placeholder="请输入用户名" class="layui-input">
+        <div class="login-shell layui-row">
+            <div class="login-intro layui-col-sm6 layui-hide-xs">
+                <div class="brand">
+                    <div class="brand-mark">
+                        <img
+                            class="brand-logo-image"
+                            src="theme/login/images/logo.webp"
+                            alt="<?= e($siteName) ?>"
+                            decoding="async"
+                        />
+                    </div>
+                    <span><?= e($siteName) ?></span>
+                </div>
+                <div class="intro-copy">
+                    <h1>
+                        简洁可靠的<br />
+                        后台管理模板
+                    </h1>
+                    <p>
+                        基于 layui 的 iframe 版管理后台，主题通过父窗口统一注入并联动 iframe。
+                    </p>
+                    <div class="intro-tags">
+                        <span>layui</span>
+                        <span>iframe</span>
+                        <span>Theme Sync</span>
+                    </div>
+                </div>
+                <div class="intro-footer">© 2026 <?= e($siteName) ?></div>
+            </div>
+            <div class="login-panel layui-col-sm6 layui-col-xs12">
+                <div class="form-box">
+                    <div class="form-title">
+                        <h2>账号登录</h2>
+                        <p>请输入账号和密码继续</p>
+                    </div>
+                    <form class="layui-form" lay-filter="login">
+                        <div class="layui-form-item">
+                            <div class="layui-input-wrap">
+                                <div class="layui-input-prefix">
+                                    <i class="layui-icon layui-icon-username"></i>
+                                </div>
+                                <input
+                                    type="text"
+                                    name="username"
+                                    required
+                                    lay-verify="required"
+                                    aria-label="账号"
+                                    placeholder="请输入账号"
+                                    autocomplete="username"
+                                    class="layui-input"
+                                />
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <div class="layui-input-wrap">
+                                <div class="layui-input-prefix">
+                                    <i class="layui-icon layui-icon-password"></i>
+                                </div>
+                                <input
+                                    type="password"
+                                    name="password"
+                                    required
+                                    lay-verify="required"
+                                    lay-affix="eye"
+                                    aria-label="密码"
+                                    placeholder="请输入密码"
+                                    autocomplete="current-password"
+                                    class="layui-input"
+                                />
+                            </div>
+                        </div>
+                        <div class="layui-form-item remember-item">
+                            <input
+                                type="checkbox"
+                                name="remember"
+                                lay-skin="primary"
+                                title="自动登录"
+                                checked
+                            />
+                        </div>
+                        <div
+                            class="login-alert"
+                            id="login-alert"
+                            role="alert"
+                            aria-live="polite"
+                        ><?= e($error) ?></div>
+                        <button
+                            type="button"
+                            lay-submit
+                            lay-filter="login"
+                            class="layui-btn layui-btn-fluid login-submit"
+                        >
+                            登 录
+                        </button>
+                    </form>
+                    <div class="login-account-hints">
+                        <span>默认账号（点击填写）：</span>
+                        <button
+                            type="button"
+                            class="login-account-hint"
+                            data-login-username="admin"
+                            data-login-password="admin123"
+                        >
+                            admin / admin123
+                        </button>
+                    </div>
                 </div>
             </div>
-
-            <div class="layui-form-item">
-                <label class="layui-form-label" for="password">密码</label>
-                <div class="layui-input-block">
-                    <input type="password" id="password" name="password" required
-                           lay-verify="required" autocomplete="current-password"
-                           placeholder="请输入密码" class="layui-input">
-                </div>
-            </div>
-
-            <div class="layui-form-item admin-login-extra">
-                <div class="layui-input-block">
-                    <input type="checkbox" name="remember" value="1" title="记住我" lay-skin="primary">
-                    <a href="/" class="admin-login-back">返回首页</a>
-                </div>
-            </div>
-
-            <div class="layui-form-item">
-                <div class="layui-input-block">
-                    <button type="submit" class="layui-btn admin-login-btn" lay-submit lay-filter="admin-login">
-                        登录
-                    </button>
-                </div>
-            </div>
-        </form>
+        </div>
     </div>
-    <p class="admin-login-footer">基于 layui 构建 · <?= e($siteName) ?></p>
-</div>
+    <!-- 资 源 引 入 -->
+    <script src="component/layui/layui.js"></script>
+    <script src="component/axios/axios.min.js"></script>
+    <script src="component/request/request.js"></script>
+    <script src="theme/request/js/auth.js"></script>
+    <script src="theme/request/js/mock-adapter.js"></script>
+    <script>
+        window.MYTSA_MOCK_API = false;
+        window.MYTSA_MOCK_DATA_URL = '/theme/admin/api/mock/api.json';
+    </script>
+    <script src="theme/request/js/request.config.js"></script>
+    <script src="component/mytsa/mytsa.js"></script>
+    <script>
+        layui.use(['form', 'request', 'theme'], function () {
+            var form = layui.form;
+            var http = layui.request;
+            var theme = layui.theme;
+            var usernameInput = document.querySelector('input[name="username"]');
+            var passwordInput = document.querySelector('input[name="password"]');
+            var loginAlert = document.getElementById('login-alert');
+            var submitButton = document.querySelector('.login-submit');
+            var siteScope = window.MYTSA_SITE_SCOPE || 'default';
 
-<script src="/theme/ui/layui/layui.js"></script>
-<script src="/theme/admin/js/login.js"></script>
+            function setLoading(loading) {
+                submitButton.disabled = loading;
+                submitButton.innerHTML = loading
+                    ? '<i class="layui-icon layui-icon-loading layui-anim layui-anim-rotate layui-anim-loop"></i>'
+                    : '登 录';
+                document
+                    .querySelector('.login-page')
+                    .classList.toggle('is-logging-in', loading);
+            }
+
+            // 与 panel.html 共用主题配置和存储前缀，保证明暗模式双向同步
+            var themeFallback = {
+                site: { scope: siteScope },
+                theme: {
+                    defaultMode: 'light',
+                    defaultColor: '0',
+                    modes: [
+                        { id: 'light', label: '浅色模式', mode: 'light' },
+                        { id: 'dark', label: '深色模式', mode: 'dark' },
+                    ],
+                },
+                colors: [],
+            };
+            http.get('api/mytsa.config.json', { meta: { auth: false } })
+                .then(function (response) {
+                    var config = response.data || themeFallback;
+                    config.site = config.site || {};
+                    config.site.scope = siteScope;
+                    return theme.render(config, {
+                        styleTarget: 'stylesheet',
+                    });
+                })
+                .catch(function () {
+                    return theme.render(themeFallback, { styleTarget: 'stylesheet' });
+                });
+
+            Array.prototype.forEach.call(
+                document.querySelectorAll('.login-account-hint'),
+                function (hint) {
+                    hint.addEventListener('click', function () {
+                        usernameInput.value = hint.getAttribute('data-login-username');
+                        passwordInput.value = hint.getAttribute('data-login-password');
+                        loginAlert.textContent = '';
+                    });
+                }
+            );
+
+            form.on('submit(login)', function (data) {
+                if (submitButton.disabled) {
+                    return false;
+                }
+                loginAlert.textContent = '';
+                setLoading(true);
+                http.post('/admin/login', data.field, { meta: { auth: false } })
+                    .then(function (response) {
+                        var accepted = window.MYTSA_AUTH.acceptLogin(response.data);
+                        if (!accepted.ok) {
+                            loginAlert.textContent = accepted.message;
+                            setLoading(false);
+                            return;
+                        }
+                        window.location.href = '/admin';
+                    })
+                    .catch(function (error) {
+                        var responseData = error && error.response && error.response.data;
+                        loginAlert.textContent =
+                            (responseData && responseData.message) ||
+                            (error && error.message) ||
+                            '登录失败';
+                        setLoading(false);
+                    });
+                return false;
+            });
+        });
+    </script>
 </body>
 </html>

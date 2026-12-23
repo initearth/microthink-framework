@@ -194,14 +194,15 @@ MySQL 数据库需要提前创建。
 | SQLite | `database/schema.sql` |
 | MySQL | `database/schema.mysql.sql` |
 
-当前包含 4 张表，按极简原则抽取核心字段（反馈相关表参考 EmpireCMS dbdoc80 的 `phome_enewsfeedback` 与 `phome_enewsfeedbackclass`）：
+当前包含 5 张表，按极简原则抽取核心字段（反馈相关表参考 EmpireCMS dbdoc80 的 `phome_enewsfeedback` 与 `phome_enewsfeedbackclass`）：
 
 | 表 | 说明 |
 |---|---|
 | `user` | 用户表 |
 | `category` | 反馈分类表（`bid`、`bname`、`bzs`、`enter`、`mustenter`、`groupid`、`usernames`） |
 | `feedback` | 信息反馈表（`bid`、`title`、`saytext`、`name`、`email`、`mycall`、`saytime`、`ip`、`haveread` 等） |
-| `setting` | 站点公共配置（原 `public`，单行记录 `id = 1`） |
+| `website` | 站点配置表（单行记录 `id = 1`：`site_name`、`site_url`、`admin_email`、`site_keywords`、`site_intro`、搜索与上传限制等） |
+| `setting` | 配置信息表（单行记录 `id = 1`：邮件发送 `mail_*`、短信发送 `sms_*`、反馈通知、时区、缓存与日志开关等） |
 
 关系：
 
@@ -298,6 +299,7 @@ return [
     'GET /users/{id}' => [Admin::class, 'read'],
     'GET /admin/login' => [Admin::class, 'login'],
     'POST /admin/login' => [Admin::class, 'doLogin'],
+    'POST /admin/logout' => [Admin::class, 'logout'],
     'GET /admin' => [AdminIndex::class, 'index'],
     'GET /admin/me' => [AdminIndex::class, 'me'],
     'GET /admin/menu' => [AdminIndex::class, 'menu'],
@@ -317,16 +319,19 @@ return [
 | `GET` | `/docs/template` | 原生 PHP 模板与灵动标签示例 |
 | `POST` | `/feedback` | 提交用户反馈 |
 | `GET` | `/users/{id}` | 用户详情 |
-| `GET` | `/admin/login` | 管理员登录界面（认证尚未实现） |
-| `POST` | `/admin/login` | 登录提交（当前返回 501） |
-| `GET` | `/admin` | 基于 MyTSA 的 iframe 后台管理面板 |
-| `GET` | `/admin/me` | 后台启动状态校验 |
+| `GET` | `/admin/login` | 基于 MyTSA 的管理员登录界面（已登录时跳转 `/admin`） |
+| `POST` | `/admin/login` | 登录认证（校验 `user` 表密码，写入 Session 并返回令牌） |
+| `POST` | `/admin/logout` | 退出登录并清空 Session |
+| `GET` | `/admin` | 基于 MyTSA 的 iframe 后台管理面板（需登录） |
+| `GET` | `/admin/me` | 当前登录状态校验（未登录返回 401） |
 | `GET` | `/admin/menu` | 后台侧边栏菜单数据 |
 | `GET` | `/admin/users` | 用户管理界面 |
 | `GET` | `/admin/users/items` | 用户列表接口（分页与搜索） |
 | `POST` | `/admin/users/save` | 新增或保存用户 |
 | `POST` | `/admin/users/delete/{id}` | 删除用户 |
 | `GET` | `/thumb/{path*}` | 按需生成图片缩略图 |
+
+默认管理员账号为 `admin / admin123`，密码以 `password_hash()` 哈希存储在 `user` 表；部署到生产环境后请及时修改。登录状态通过 PHP Session 维持，后台页面与用户管理接口均需登录后访问。
 
 ## 缩略图
 

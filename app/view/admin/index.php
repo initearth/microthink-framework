@@ -191,6 +191,7 @@ $adminConfigJson = json_encode(
     </div>
 
     <script>
+        window.MYTSA_MOCK_API = false;
         window.MYTSA_MOCK_DATA_URL = '/theme/admin/api/mock/api.json';
     </script>
     <script src="/theme/admin/component/layui/layui.js"></script>
@@ -224,8 +225,12 @@ $adminConfigJson = json_encode(
                 });
 
             admin.logout(function () {
-                auth.revoke();
-                window.location.href = loginUrl();
+                window.axios.post('/admin/logout', {}, { meta: { auth: false } })
+                    .catch(function () {})
+                    .finally(function () {
+                        auth.revoke();
+                        window.location.href = loginUrl();
+                    });
             });
         });
     </script>

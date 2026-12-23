@@ -26,6 +26,7 @@ return [
     'GET /admin/menu' => [AdminIndex::class, 'menu'],
     'GET /admin/login' => [Admin::class, 'login'],
     'POST /admin/login' => [Admin::class, 'doLogin'],
+    'POST /admin/logout' => [Admin::class, 'logout'],
     'GET /admin/users' => [AdminUsers::class, 'index'],
     'GET /admin/users/items' => [AdminUsers::class, 'items'],
     'POST /admin/users/save' => [AdminUsers::class, 'save'],

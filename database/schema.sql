@@ -76,7 +76,7 @@ CREATE INDEX IF NOT EXISTS idx_feedback_bid
 CREATE INDEX IF NOT EXISTS idx_feedback_haveread_saytime
     ON feedback (haveread, saytime DESC);
 
-CREATE TABLE IF NOT EXISTS setting (
+CREATE TABLE IF NOT EXISTS website (
     id               INTEGER PRIMARY KEY CHECK (id = 1), -- 主键ID
     site_name        TEXT    NOT NULL DEFAULT 'microthink-framework', -- 站点名称
     site_url         TEXT    NOT NULL DEFAULT '', -- 站点地址
@@ -97,8 +97,41 @@ CREATE TABLE IF NOT EXISTS setting (
     update_time      INTEGER    NOT NULL DEFAULT (strftime('%s', 'now')) -- 更新时间
 );
 
+CREATE TABLE IF NOT EXISTS setting (
+    id                INTEGER PRIMARY KEY CHECK (id = 1), -- 主键ID
+    mail_ok           INTEGER NOT NULL DEFAULT 0 CHECK (mail_ok IN (0, 1)), -- 启用邮件发送
+    mail_type         TEXT    NOT NULL DEFAULT 'smtp', -- 邮件发送方式（smtp/sendmail）
+    mail_host         TEXT    NOT NULL DEFAULT '', -- SMTP 服务器地址
+    mail_port         INTEGER NOT NULL DEFAULT 465, -- SMTP 端口
+    mail_secure       TEXT    NOT NULL DEFAULT 'ssl', -- SMTP 加密方式（ssl/tls/空）
+    mail_auth         INTEGER NOT NULL DEFAULT 1 CHECK (mail_auth IN (0, 1)), -- SMTP 是否需要认证
+    mail_user         TEXT    NOT NULL DEFAULT '', -- SMTP 账号
+    mail_pass         TEXT    NOT NULL DEFAULT '', -- SMTP 密码或授权码
+    mail_from         TEXT    NOT NULL DEFAULT '', -- 发件人邮箱
+    mail_fromname     TEXT    NOT NULL DEFAULT '', -- 发件人名称
+    mail_charset      TEXT    NOT NULL DEFAULT 'utf-8', -- 邮件字符集
+    mail_test         TEXT    NOT NULL DEFAULT '', -- 测试收件邮箱
+    feedback_email    TEXT    NOT NULL DEFAULT '', -- 反馈通知邮箱
+    sms_ok            INTEGER NOT NULL DEFAULT 0 CHECK (sms_ok IN (0, 1)), -- 启用短信发送
+    sms_provider      TEXT    NOT NULL DEFAULT '', -- 短信服务商（aliyun/tencent/huawei）
+    sms_access_key    TEXT    NOT NULL DEFAULT '', -- 短信 AccessKey ID
+    sms_secret_key    TEXT    NOT NULL DEFAULT '', -- 短信 AccessKey Secret
+    sms_sign          TEXT    NOT NULL DEFAULT '', -- 短信签名
+    sms_template      TEXT    NOT NULL DEFAULT '', -- 短信模板ID
+    sms_endpoint      TEXT    NOT NULL DEFAULT '', -- 短信接口地址
+    sms_region        TEXT    NOT NULL DEFAULT '', -- 短信地域
+    feedback_mobile   TEXT    NOT NULL DEFAULT '', -- 反馈通知手机号
+    timezone          TEXT    NOT NULL DEFAULT 'Asia/Shanghai', -- 时区
+    cache_expire      INTEGER NOT NULL DEFAULT 0, -- 默认缓存有效期（秒）
+    log_ok            INTEGER NOT NULL DEFAULT 0 CHECK (log_ok IN (0, 1)), -- 启用日志
+    user_id           INTEGER NOT NULL DEFAULT 0, -- 用户ID
+    site_id           INTEGER NOT NULL DEFAULT 0, -- 站点ID
+    create_time       INTEGER NOT NULL DEFAULT (strftime('%s', 'now')), -- 创建时间
+    update_time       INTEGER NOT NULL DEFAULT (strftime('%s', 'now')) -- 更新时间
+);
+
 INSERT OR IGNORE INTO user (id, username, password, title, name, email, cid)
-VALUES (1, 'admin', '', '管理员', 'admin', 'admin@example.com', 1);
+VALUES (1, 'admin', '$2y$12$T/zHjVW0833aWwEWaHhVuOkoiTcptnZalpK9yt5.dB1meMnkhkzn6', '管理员', 'admin', 'admin@example.com', 1);
 
 INSERT OR IGNORE INTO category (bid, bname, bzs, enter, mustenter, groupid, usernames)
 VALUES (1, '默认反馈', '默认反馈分类', 'title,name,email,mycall,saytext', 'title,saytext', 0, ',admin,');
@@ -106,5 +139,8 @@ VALUES (1, '默认反馈', '默认反馈分类', 'title,name,email,mycall,saytex
 INSERT OR IGNORE INTO feedback (id, bid, title, saytext, name, email, mycall, ip, username, haveread)
 VALUES (1, 1, '使用反馈', '框架很好用', '访客', 'guest@example.com', '', '127.0.0.1', '', 0);
 
-INSERT OR IGNORE INTO setting (id, site_name, site_url, admin_email, site_keywords, site_intro)
+INSERT OR IGNORE INTO website (id, site_name, site_url, admin_email, site_keywords, site_intro)
 VALUES (1, 'microthink-framework', '', 'admin@example.com', 'mini,framework', 'A minimal PHP framework');
+
+INSERT OR IGNORE INTO setting (id)
+VALUES (1);
