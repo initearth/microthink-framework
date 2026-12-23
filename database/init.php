@@ -12,8 +12,8 @@ if (!is_file($autoload)) {
 require $autoload;
 
 $root = dirname(__DIR__);
-$config = require $root . '/config/app.php';
-$driver = strtolower((string) ($config['db']['driver'] ?? 'sqlite'));
+$dbConfig = require $root . '/config/db.php';
+$driver = strtolower((string) ($dbConfig['driver'] ?? 'sqlite'));
 
 $extension = $driver === 'mysql' ? 'pdo_mysql' : 'pdo_sqlite';
 
@@ -33,7 +33,7 @@ if ($schema === false) {
 }
 
 try {
-    $db = new mini\Db($config['db']);
+    $db = new mini\Db($dbConfig);
 
     foreach (explode(';', $schema) as $statement) {
         $statement = preg_replace('/^\s*--.*$/m', '', $statement);
@@ -53,8 +53,8 @@ try {
     }
 
     $target = $driver === 'mysql'
-        ? (string) ($config['db']['host'] ?? '127.0.0.1') . '/' . (string) ($config['db']['database'] ?? '')
-        : (string) ($config['db']['database'] ?? '');
+        ? (string) ($dbConfig['host'] ?? '127.0.0.1') . '/' . (string) ($dbConfig['database'] ?? '')
+        : (string) ($dbConfig['database'] ?? '');
 
     echo ucfirst($driver) . ' database initialized: ' . $target . PHP_EOL;
 } catch (Throwable $e) {

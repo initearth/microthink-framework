@@ -171,7 +171,8 @@ final class Install
 
     private function checks(): array
     {
-        $configWritable = is_writable($this->root . '/config/app.php');
+        $configWritable = is_writable($this->root . '/config/app.php')
+            && is_writable($this->root . '/config/db.php');
         $databaseDir = $this->root . '/database';
         $databaseWritable = is_dir($databaseDir) ? is_writable($databaseDir) : is_writable($this->root);
         $driverReady = extension_loaded('pdo_sqlite') || extension_loaded('pdo_mysql');
@@ -198,7 +199,7 @@ final class Install
                 'hint' => 'pdo_sqlite 或 pdo_mysql 至少启用一个',
             ],
             [
-                'name' => 'config/app.php 可写',
+                'name' => 'config/ 配置文件可写',
                 'ok' => $configWritable,
                 'hint' => $configWritable ? '可写' : '不可写',
             ],
@@ -287,62 +288,37 @@ final class Install
 
     private function writeConfig(array $dbConfig): void
     {
-        $path = $this->root . '/config/app.php';
-        $source = file_get_contents($path);
+        $dbPath = $this->root . '/config/db.php';
+        $content = "<?php\n\ndeclare(strict_types=1);\n\nreturn [\n";
+
+        foreach ($this->dbLines($dbConfig) as $line) {
+            $content .= $line . PHP_EOL;
+        }
+
+        $content .= "];\n";
+
+        if (file_put_contents($dbPath, $content) === false) {
+            throw new RuntimeException('无法写入 config/db.php');
+        }
+
+        $appPath = $this->root . '/config/app.php';
+        $source = file_get_contents($appPath);
 
         if ($source === false) {
             throw new RuntimeException('无法读取 config/app.php');
         }
 
-        $lines = explode(PHP_EOL, $source);
-        $output = [];
-        $inDb = false;
-        $depth = 0;
-        $replaced = false;
+        $updated = preg_replace(
+            "/^(\s*'debug'\s*=>\s*)(?:true|false)(,)/m",
+            '${1}false${2}',
+            $source
+        );
 
-        foreach ($lines as $line) {
-            if (!$inDb && preg_match("/^\s*'db'\s*=>\s*\[/", $line) === 1) {
-                $inDb = true;
-                $depth = 1;
-                $replaced = true;
-                $output[] = "    'db' => [";
-
-                foreach ($this->dbLines($dbConfig) as $dbLine) {
-                    $output[] = $dbLine;
-                }
-
-                continue;
-            }
-
-            if ($inDb) {
-                $depth += substr_count($line, '[') - substr_count($line, ']');
-
-                if ($depth <= 0) {
-                    $inDb = false;
-                    $output[] = '    ],';
-                }
-
-                continue;
-            }
-
-            if (preg_match("/^\s*'debug'\s*=>\s*(?:true|false),/", $line) === 1) {
-                $output[] = (string) preg_replace(
-                    "/=>\s*(?:true|false),/",
-                    '=> false,',
-                    $line
-                );
-
-                continue;
-            }
-
-            $output[] = $line;
+        if ($updated === null) {
+            throw new RuntimeException('无法更新 config/app.php');
         }
 
-        if (!$replaced) {
-            throw new RuntimeException('无法定位 config/app.php 中的 db 配置');
-        }
-
-        if (file_put_contents($path, implode(PHP_EOL, $output) . PHP_EOL) === false) {
+        if (file_put_contents($appPath, $updated) === false) {
             throw new RuntimeException('无法写入 config/app.php');
         }
     }
@@ -352,7 +328,7 @@ final class Install
         $lines = [];
 
         foreach ($dbConfig as $key => $value) {
-            $lines[] = '        ' . var_export((string) $key, true) . ' => ' . var_export($value, true) . ',';
+            $lines[] = '    ' . var_export((string) $key, true) . ' => ' . var_export($value, true) . ',';
         }
 
         return $lines;

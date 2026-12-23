@@ -78,7 +78,7 @@ final class App
 
     private function __construct(private string $root)
     {
-        $this->config = require $root . '/config/app.php';
+        $this->config = $this->loadConfig($root);
         $this->request = Request::capture();
         $this->container = new Container();
 
@@ -86,6 +86,21 @@ final class App
 
         $this->container->singleton(Request::class, $this->request);
         $this->container->singleton(View::class, $this->view);
+    }
+
+    private function loadConfig(string $root): array
+    {
+        $config = [];
+
+        foreach (glob($root . '/config/*.php') ?: [] as $file) {
+            $data = require $file;
+
+            if (is_array($data)) {
+                $config[basename($file, '.php')] = $data;
+            }
+        }
+
+        return $config;
     }
 
     public function run(): void

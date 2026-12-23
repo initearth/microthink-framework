@@ -2,7 +2,7 @@
 /database/*.sqlite
 /database/install.lock
 /database/install.token
-/public/uploads/.cache/
+/uploads/.cache/
 /.phpunit.result.cache
 /.idea/
 /.vscode/

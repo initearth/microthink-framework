@@ -9,7 +9,7 @@
 ## 特性
 
 - PHP 8.3+
-- 单一入口：`public/index.php`
+- 单一入口：`index.php`
 - 显式数组路由
 - `Request` / `Response` 对象
 - 极简 `Container`，支持构造函数注入和方法参数注入
@@ -30,35 +30,43 @@ microthink-framework/
 │     └─ tests.yml
 ├─ composer.json
 ├─ composer.lock
+├─ index.php
+├─ .htaccess
+├─ robots.txt
+├─ uploads/                缩略图源图目录
+├─ theme/
+│  ├─ admin/
+│  │  ├─ css/login.css
+│  │  └─ js/login.js
+│  ├─ editor/
+│  ├─ index/
+│  │  ├─ css/index.css
+│  │  └─ js/index.js
+│  ├─ install/
+│  │  ├─ css/install.css
+│  │  └─ js/install.js
+│  └─ ui/layui/
 ├─ tests/
-├─ public/
-│  ├─ index.php
-│  ├─ .htaccess
-│  ├─ uploads/            缩略图源图目录
-│  └─ theme/
-│     ├─ editor/
-│     ├─ install/
-│     │  ├─ css/install.css
-│     │  └─ js/install.js
-│     └─ ui/layui/
 ├─ config/
-│  └─ app.php
+│  ├─ app.php
+│  ├─ db.php
+│  ├─ install.php
+│  ├─ thumb.php
+│  └─ view.php
 ├─ route/
 │  └─ web.php
 ├─ app/
 │  ├─ common.php
 │  ├─ controller/
-│  │  ├─ article/
-│  │  │  ├─ Article.php
-│  │  │  └─ Category.php
 │  │  ├─ install/
 │  │  │  └─ Install.php
-│  │  ├─ user/
-│  │  │  └─ User.php
 │  │  ├─ Index.php
-│  │  └─ Thumbnail.php
+│  │  ├─ Thumbnail.php
+│  │  └─ Admin.php
 │  └─ view/
 │     ├─ index.php
+│     ├─ admin/
+│     │  └─ login.php
 │     └─ install/
 │        ├─ index.php
 │        └─ complete.php
@@ -96,11 +104,11 @@ microthink-framework/
 composer create-project initearth/microthink-framework mt
 ```
 
-该命令会创建 `mt` 目录、安装依赖，并自动创建 `public/uploads` 缩略图目录。创建完成后进入目录并启动服务：
+该命令会创建 `mt` 目录、安装依赖，并自动创建 `uploads` 缩略图目录。创建完成后进入目录并启动服务：
 
 ```bash
 cd mt
-php -S 127.0.0.1:8000 -t public public/index.php
+php -S 127.0.0.1:8000
 ```
 
 ### 在已有目录安装
@@ -140,16 +148,16 @@ GitHub Actions 会在 push 和 pull request 时自动执行同一命令。
 - 检查 PHP 版本、PDO、JSON、数据库驱动、目录权限和 SQL 文件
 - 选择 SQLite 或 MySQL
 - 根据驱动导入 `schema.sql` 或 `schema.mysql.sql`
-- 自动写入 `config/app.php`
+- 自动写入 `config/db.php`，并将 `config/app.php` 的 `debug` 强制关闭
 - 创建 `database/install.lock` 防止重复安装
 - 默认仅允许 `127.0.0.1` / `::1` 访问安装向导，并校验随机安装令牌
 - 安装过程中只替换 `db` 配置段并强制关闭 `debug`，保留其余配置
 
-界面使用 `public/theme/ui/layui` 中的 layui，安装页样式和脚本位于：
+界面使用 `theme/ui/layui` 中的 layui，安装页样式和脚本位于：
 
 ```text
-public/theme/install/css/install.css
-public/theme/install/js/install.js
+theme/install/css/install.css
+theme/install/js/install.js
 ```
 
 启动后访问：
@@ -160,19 +168,9 @@ http://127.0.0.1:8000/install
 
 安装完成后如需重新安装，请先删除 `database/install.lock`。
 
-如需在受信任的内网环境中远程安装，可在 `config/app.php` 的 `install.allowed_ips` 中增加来源 IP。安装令牌会自动写入 `database/install.token` 并在安装完成后删除。
+如需在受信任的内网环境中远程安装，可在 `config/install.php` 的 `allowed_ips` 中增加来源 IP。安装令牌会自动写入 `database/install.token` 并在安装完成后删除。
 
 应用启动时会检查 `database/install.lock`：未安装时，`GET` / `HEAD` 请求会跳转到 `/install`，其他请求返回 `503`。可通过 `install.require_lock => false` 关闭该检查。
-
-### 写接口认证
-
-`POST /articles` 默认关闭。设置环境变量 `MICROTHINK_WRITE_TOKEN` 后，请求需携带：
-
-```text
-X-Write-Token: <你设置的令牌>
-```
-
-服务端使用该令牌校验写权限，并忽略客户端传入的 `user_id`，改为使用 `security.default_user_id`。
 
 ## 数据库
 
@@ -182,7 +180,7 @@ X-Write-Token: <你设置的令牌>
 database/app.sqlite
 ```
 
-切换到 MySQL 时，在 `config/app.php` 中修改 `db`：
+切换到 MySQL 时，在 `config/db.php` 中修改配置：
 
 ```php
 'db' => [
@@ -205,35 +203,19 @@ MySQL 数据库需要提前创建。
 | SQLite | `database/schema.sql` |
 | MySQL | `database/schema.mysql.sql` |
 
-当前包含 11 张表，按极简原则抽取核心字段：
+当前包含 4 张表，按极简原则抽取核心字段（反馈相关表参考 EmpireCMS dbdoc80 的 `phome_enewsfeedback` 与 `phome_enewsfeedbackclass`）：
 
 | 表 | 说明 |
 |---|---|
-| `user_class` | 用户组 |
 | `user` | 用户表 |
-| `category` | 栏目表 |
-| `article` | 文章主表，含审核状态与静态页标记 |
-| `article_data_1` | 文章副表，存放正文等扩展内容 |
-| `public` | 站点公共配置，单行记录（`id = 1`） |
-| `menu_class` | 后台菜单分组 |
-| `menu` | 后台菜单项 |
-| `template_class` | 列表模板分类 |
-| `template` | 列表模板，存放模板内容、截取字数、每页条数等 |
-| `website` | 访问端配置，存放名称、地址、目录、页面模式与开关配置 |
-
-主表 / 副表设计：主表放列表字段与检索字段，副表放正文和低频扩展字段，避免大字段拖慢列表查询。
+| `category` | 反馈分类表（`bid`、`bname`、`bzs`、`enter`、`mustenter`、`groupid`、`usernames`） |
+| `feedback` | 信息反馈表（`bid`、`title`、`saytext`、`name`、`email`、`mycall`、`saytime`、`ip`、`haveread` 等） |
+| `setting` | 站点公共配置（原 `public`，单行记录 `id = 1`） |
 
 关系：
 
 ```text
-user.cid              → user_class.id
-category.pid         → category.id
-article.user_id            → user.id
-article.cid        → category.id
-article_data_1.id          → article.id
-article_data_1.cid → category.id
-menu.cid              → menu_class.id
-template.cid          → template_class.id
+feedback.bid           → category.bid
 ```
 
 根据当前驱动初始化数据库：
@@ -250,7 +232,7 @@ SQLite 下会生成 `database/app.sqlite`，同时会创建 `database/install.lo
 使用 PHP 内置服务器：
 
 ```bash
-php -S 127.0.0.1:8000 -t public public/index.php
+php -S 127.0.0.1:8000
 ```
 
 然后访问：
@@ -261,7 +243,7 @@ http://127.0.0.1:8000/
 
 ## Nginx 配置
 
-Nginx 不使用 `public/.htaccess`。部署时需要将网站根目录指向 `public/`，并让不存在的文件全部交给 `index.php` 处理。
+Nginx 不使用 `.htaccess`。部署时需要将网站根目录指向项目根目录，并让不存在的文件全部交给 `index.php` 处理，同时禁止访问 `vendor/`、`src/`、`app/`、`config/`、`database/`、`route/`、`tests/` 等内部目录。
 
 示例配置：
 
@@ -270,7 +252,7 @@ server {
     listen 80;
     server_name example.com;
 
-    root /var/www/microthink-framework/public;
+    root /var/www/microthink-framework;
     index index.php;
 
     charset utf-8;
@@ -309,9 +291,9 @@ server {
 ```php
 return [
     'GET /' => [Index::class, 'index'],
-    'GET /users/{id}' => [User::class, 'read'],
-    'GET /articles' => [Article::class, 'index'],
-    'POST /articles' => [Article::class, 'create'],
+    'GET /users/{id}' => [Admin::class, 'read'],
+    'GET /admin/login' => [Admin::class, 'login'],
+    'POST /admin/login' => [Admin::class, 'doLogin'],
 ];
 ```
 
@@ -319,18 +301,16 @@ return [
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| `GET` | `/` | 框架信息 JSON |
+| `GET` | `/` | 基于 layui 的首页视图（反馈、反馈分类与统计） |
 | `GET` | `/page` | 原生 PHP 模板页面 |
 | `GET` | `/users/{id}` | 用户详情 |
-| `GET` | `/articles` | 文章列表 |
-| `GET` | `/articles/{id}` | 文章详情 |
-| `POST` | `/articles` | 新建文章 |
-| `GET` | `/categories` | 分类列表 |
+| `GET` | `/admin/login` | 管理员登录界面（认证尚未实现） |
+| `POST` | `/admin/login` | 登录提交（当前返回 501） |
 | `GET` | `/thumb/{path*}` | 按需生成图片缩略图 |
 
 ## 缩略图
 
-基于 `league/glide` 的按需缩略图系统。源图目录为 `public/uploads`，生成的缓存写入 `public/uploads/.cache`。
+基于 `league/glide` 的按需缩略图系统。源图目录为 `uploads`，生成的缓存写入 `uploads/.cache`。
 
 URL 格式：
 
@@ -346,9 +326,9 @@ URL 格式：
 /thumb/photo.jpg?p=small
 ```
 
-常用参数：`w`（宽）、`h`（高）、`fit`（裁剪模式）、`q`（质量）、`fm`（格式）、`p`（预设）。预设与默认参数在 `config/app.php` 的 `thumb` 配置中定义。
+常用参数：`w`（宽）、`h`（高）、`fit`（裁剪模式）、`q`（质量）、`fm`（格式）、`p`（预设）。预设与默认参数在 `config/thumb.php` 中定义。
 
-Apache 下由 `public/.htaccess` 将 `/thumb/` 请求重写到入口文件，并禁止直接访问 `.cache` 缓存目录。Nginx 部署时需确保 `/thumb/` 请求同样交给 `index.php` 处理（现有的 `try_files` 配置已覆盖）。
+Apache 下由 `.htaccess` 将 `/thumb/` 请求重写到入口文件，禁止直接访问 `uploads/.cache`，并拦截 `vendor/`、`src/`、`app/`、`config/`、`database/`、`route/`、`tests/` 等内部目录。Nginx 部署时需确保 `/thumb/` 请求同样交给 `index.php` 处理（现有的 `try_files` 配置已覆盖），并单独禁止访问内部目录。
 
 > 注意：缩略图生成依赖 GD 或 Imagick 扩展，请确保已在 `php.ini` 中启用。
 
@@ -359,18 +339,18 @@ Apache 下由 `public/.htaccess` 将 `/thumb/` 请求重写到入口文件，并
 示例：
 
 ```php
-final class Article
+final class Admin
 {
     public function read(int $id): array
     {
         $think = db();
 
         $rows = (array) $think->query(
-            'SELECT * FROM article WHERE id = ?',
+            'SELECT id, username, cid, create_time, update_time FROM user WHERE id = ?',
             [$id]
         );
 
-        return ['article' => $rows[0] ?? null];
+        return ['user' => $rows[0] ?? null];
     }
 }
 ```
@@ -400,29 +380,18 @@ $think = db();
 查询：
 
 ```php
-$articles = $think->query(
-    'SELECT * FROM article WHERE status = ? ORDER BY id DESC LIMIT ?',
-    [1, 20]
+$feedbacks = $think->query(
+    'SELECT * FROM feedback WHERE haveread = ? ORDER BY id DESC LIMIT ?',
+    [0, 20]
 );
 ```
 
 新增：
 
-新增主表：
-
 ```php
 $id = $think->query(
-    'INSERT INTO article (user_id, cid, title, smalltext) VALUES (?, ?, ?, ?)',
-    [1, 2, 'Hello', 'Summary']
-);
-```
-
-正文写入副表：
-
-```php
-$think->query(
-    'INSERT INTO article_data_1 (id, cid, newstext) VALUES (?, ?, ?)',
-    [$id, 2, 'Content']
+    'INSERT INTO feedback (bid, title, saytext, name, saytime) VALUES (?, ?, ?, ?, ?)',
+    [1, '反馈标题', '反馈内容', '访客', time()]
 );
 ```
 
@@ -430,8 +399,8 @@ $think->query(
 
 ```php
 $affected = $think->query(
-    'UPDATE article SET title = ?, update_time = ? WHERE id = ?',
-    ['New title', time(), 1]
+    'UPDATE feedback SET haveread = ?, update_time = ? WHERE id = ?',
+    [1, time(), 1]
 );
 ```
 
@@ -459,55 +428,79 @@ return Response::json(['ok' => true]);
 
 ## 配置
 
-配置文件只有 `config/app.php`：
+配置按文件拆分为 `config/*.php`，启动时由 `App` 自动加载，文件名即配置顶层键：
+
+| 文件 | 顶层键 | 说明 |
+|---|---|---|
+| `config/app.php` | `debug`、`middleware` | 应用调试与闭包中间件 |
+| `config/db.php` | `db` | SQLite / MySQL 连接参数 |
+| `config/view.php` | `view` | 原生 PHP 模板目录 |
+| `config/thumb.php` | `thumb` | 缩略图源目录、缓存目录、尺寸上限与预设 |
+| `config/install.php` | `install` | 安装锁检查与允许访问安装向导的 IP |
+
+因此 `config('db.driver')`、`config('thumb.presets.small.w')` 等点语法保持不变。新增配置文件只需在 `config/` 下放置返回数组的 `.php` 文件（文件名与顶层键对应）。
+
+`config/app.php`：
 
 ```php
 return [
     'debug' => false,
 
-    'db' => [
-        'driver' => 'sqlite',
-        'database' => __DIR__ . '/../database/app.sqlite',
-
-        // 'driver' => 'mysql',
-        // 'host' => '127.0.0.1',
-        // 'port' => 3306,
-        // 'database' => 'microthink',
-        // 'username' => 'root',
-        // 'password' => '',
-        // 'charset' => 'utf8mb4',
-    ],
-
-    'view' => [
-        'path' => __DIR__ . '/../app/view',
-    ],
-
-    'thumb' => [
-        'source' => __DIR__ . '/../public/uploads',
-        'cache' => __DIR__ . '/../public/uploads/.cache',
-        'max_image_size' => 2000,
-        'max_output_size' => 2000,
-        'defaults' => [
-            'q' => 80,
-        ],
-        'presets' => [
-            'small' => ['w' => 120, 'h' => 120, 'fit' => 'crop'],
-            'medium' => ['w' => 320, 'h' => 320, 'fit' => 'crop'],
-            'large' => ['w' => 800, 'h' => 800, 'fit' => 'contain'],
-        ],
-    ],
-
-    'install' => [
-        'require_lock' => true,
-        'allowed_ips' => ['127.0.0.1', '::1'],
-    ],
-
-    'security' => [
-        'write_token' => getenv('MICROTHINK_WRITE_TOKEN') ?: '',
-        'default_user_id' => 1,
-    ],
-
     'middleware' => [],
+];
+```
+
+`config/db.php`：
+
+```php
+return [
+    'driver' => 'sqlite',
+    'database' => __DIR__ . '/../database/app.sqlite',
+
+    // MySQL:
+    // 'driver' => 'mysql',
+    // 'host' => '127.0.0.1',
+    // 'port' => 3306,
+    // 'database' => 'microthink',
+    // 'username' => 'root',
+    // 'password' => '',
+    // 'charset' => 'utf8mb4',
+];
+```
+
+`config/view.php`：
+
+```php
+return [
+    'path' => __DIR__ . '/../app/view',
+];
+```
+
+`config/install.php`：
+
+```php
+return [
+    'require_lock' => true,
+    'allowed_ips' => ['127.0.0.1', '::1'],
+];
+```
+
+`config/thumb.php`：
+
+```php
+return [
+    'source' => __DIR__ . '/../uploads',
+    'cache' => __DIR__ . '/../uploads/.cache',
+    'max_image_size' => 2000,
+    'max_output_size' => 2000,
+    'defaults' => [
+        'q' => 80,
+    ],
+    'presets' => [
+        'small' => ['w' => 120, 'h' => 120, 'fit' => 'crop'],
+        'medium' => ['w' => 320, 'h' => 320, 'fit' => 'crop'],
+        'large' => ['w' => 800, 'h' => 800, 'fit' => 'contain'],
+    ],
 ];
 ```
 
@@ -528,7 +521,7 @@ return [
 模板中还可以使用全局 `$think`，它是当前 `Db` 实例的别名：
 
 ```php
-<?php foreach ($think->query('SELECT id, title FROM article ORDER BY id DESC') as $row): ?>
+<?php foreach ($think->query('SELECT id, title FROM feedback ORDER BY id DESC') as $row): ?>
     <li><?= e($row['title']) ?></li>
 <?php endforeach; ?>
 ```
@@ -540,15 +533,15 @@ return [
 ```php
 $driver = config('db.driver', 'sqlite');
 
-$articles = db()->query('SELECT * FROM article ORDER BY id DESC');
+$feedbacks = db()->query('SELECT * FROM feedback ORDER BY id DESC');
 
-return view('index', ['articles' => $articles]);
+return view('index', ['feedbacks' => $feedbacks]);
 ```
 
 模板中输出变量：
 
 ```php
-<?= e($article['title']) ?>
+<?= e($feedback['title']) ?>
 ```
 
 ## 灵动标签
@@ -586,16 +579,16 @@ return view('index', ['articles' => $articles]);
 
 ```text
 <ul>
-[t:loop sql="SELECT id, title FROM article WHERE status = ? ORDER BY id DESC LIMIT ?" bind="1,10"]
-<li>[!--i--]. <a href="/articles/[!--id--]">[!--title--]</a></li>
+[t:loop sql="SELECT id, title FROM feedback WHERE haveread = ? ORDER BY id DESC LIMIT ?" bind="0,10"]
+<li>[!--i--]. [!--title--]</li>
 [/t:loop]
 </ul>
 ```
 
-原样输出正文：
+原样输出反馈内容：
 
 ```text
-[t:loop sql="SELECT d.newstext AS content FROM article_data_1 d WHERE d.id = ?" bind="1"]
+[t:loop sql="SELECT saytext AS content FROM feedback WHERE id = ?" bind="1"]
 <div>[!--!content--]</div>
 [/t:loop]
 ```
@@ -606,21 +599,20 @@ return view('index', ['articles' => $articles]);
 
 `[t:loop]` 不支持标签自身嵌套，`bind` 也只接受逗号分隔的标量。需要动态绑定时，请直接使用原生 PHP 调用 `db()->query()`。
 
-示例：按分类列出文章。
+示例：按反馈分类列出反馈。
 
 ```text
 <?php foreach (db()->query(
-    'SELECT id, name FROM category WHERE status = ? ORDER BY id ASC',
-    [1]
+    'SELECT bid, bname FROM category ORDER BY bid ASC'
 ) as $category): ?>
-    <h2><?= e($category['name']) ?></h2>
+    <h2><?= e($category['bname']) ?></h2>
 
     <ul>
     <?php foreach (db()->query(
-        'SELECT id, title FROM article WHERE cid = ? AND status = ? ORDER BY id DESC',
-        [(int) $category['id'], 1]
-    ) as $article): ?>
-        <li><a href="/articles/<?= (int) $article['id'] ?>"><?= e($article['title']) ?></a></li>
+        'SELECT id, title FROM feedback WHERE bid = ? ORDER BY id DESC',
+        [(int) $category['bid']]
+    ) as $feedback): ?>
+        <li><?= e($feedback['title']) ?></li>
     <?php endforeach; ?>
     </ul>
 <?php endforeach; ?>

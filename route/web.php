@@ -2,12 +2,10 @@
 
 declare(strict_types=1);
 
-use app\controller\article\Article;
-use app\controller\article\Category;
 use app\controller\Index;
 use app\controller\install\Install;
+use app\controller\Admin;
 use app\controller\Thumbnail;
-use app\controller\user\User;
 
 return [
     'GET /install' => [Install::class, 'index'],
@@ -19,11 +17,7 @@ return [
 
     'GET /thumb/{path*}' => [Thumbnail::class, 'show'],
 
-    'GET /users/{id}' => [User::class, 'read'],
-
-    'GET /articles' => [Article::class, 'index'],
-    'GET /articles/{id}' => [Article::class, 'read'],
-    'POST /articles' => [Article::class, 'create'],
-
-    'GET /categories' => [Category::class, 'index'],
+    'GET /users/{id}' => [Admin::class, 'read'],
+    'GET /admin/login' => [Admin::class, 'login'],
+    'POST /admin/login' => [Admin::class, 'doLogin'],
 ];

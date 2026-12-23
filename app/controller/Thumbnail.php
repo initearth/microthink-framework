@@ -42,7 +42,7 @@ final class Thumbnail
             return Response::json(['error' => 'Invalid or missing image path'], 400);
         }
 
-        $source = (string) config('thumb.source', dirname(__DIR__, 2) . '/public/uploads');
+        $source = (string) config('thumb.source', dirname(__DIR__, 2) . '/uploads');
 
         if (!is_file(rtrim($source, '/\\') . DIRECTORY_SEPARATOR . $path)) {
             return Response::json(['error' => 'Image not found'], 404);
@@ -51,7 +51,7 @@ final class Thumbnail
         try {
             $server = ServerFactory::create([
                 'source' => $source,
-                'cache' => (string) config('thumb.cache', dirname(__DIR__, 2) . '/public/uploads/.cache'),
+                'cache' => (string) config('thumb.cache', dirname(__DIR__, 2) . '/uploads/.cache'),
                 'max_image_size' => (int) config('thumb.max_image_size', 2000),
                 'defaults' => (array) config('thumb.defaults', []),
                 'presets' => (array) config('thumb.presets', []),

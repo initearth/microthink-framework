@@ -13,7 +13,7 @@
         <div class="layui-card-header">安装完成</div>
         <div class="layui-card-body install-card-body">
             <div class="layui-elem-quote">
-                数据表已创建，配置已写入 <code>config/app.php</code>。
+                数据表已创建，数据库配置已写入 <code>config/db.php</code>。
             </div>
             <p class="install-hint">
                 如需重新安装，请先删除 <code>database/install.lock</code>。
