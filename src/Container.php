@@ -21,9 +21,9 @@ final class Container
         $this->instances[$class] = $instance;
     }
 
-    public function make(string $class): object
+    public function make(string $class, array $args = [], bool $newInstance = false): object
     {
-        if (isset($this->instances[$class])) {
+        if (!$newInstance && isset($this->instances[$class])) {
             return $this->instances[$class];
         }
 
@@ -37,6 +37,11 @@ final class Container
         $arguments = [];
 
         foreach ($constructor->getParameters() as $parameter) {
+            if (array_key_exists($parameter->getName(), $args)) {
+                $arguments[] = $args[$parameter->getName()];
+                continue;
+            }
+
             if ($parameter->isDefaultValueAvailable()) {
                 $arguments[] = $parameter->getDefaultValue();
                 continue;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use app\controller\Index;
 use app\controller\admin\Admin;
+use app\controller\admin\Init as AdminInit;
 use app\controller\admin\Index as AdminIndex;
 use app\controller\admin\user\Index as AdminUsers;
 use app\controller\docs\Index as DocsIndex;
@@ -22,6 +23,7 @@ return [
 
     'GET /users/{id}' => [Admin::class, 'read'],
     'GET /admin' => [AdminIndex::class, 'index'],
+    'GET /admin/init' => [AdminInit::class, 'index'],
     'GET /admin/me' => [AdminIndex::class, 'me'],
     'GET /admin/menu' => [AdminIndex::class, 'menu'],
     'GET /admin/login' => [Admin::class, 'login'],

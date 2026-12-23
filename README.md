@@ -94,6 +94,7 @@ microthink-framework/
    ├─ Cache.php
    ├─ Container.php
    ├─ Db.php
+   ├─ HttpException.php
    ├─ Request.php
    ├─ Response.php
    ├─ Router.php
@@ -303,6 +304,7 @@ return [
     'POST /admin/login' => [Admin::class, 'doLogin'],
     'POST /admin/logout' => [Admin::class, 'logout'],
     'GET /admin' => [AdminIndex::class, 'index'],
+    'GET /admin/init' => [AdminInit::class, 'index'],
     'GET /admin/me' => [AdminIndex::class, 'me'],
     'GET /admin/menu' => [AdminIndex::class, 'menu'],
     'GET /admin/users' => [AdminUsers::class, 'index'],
@@ -325,6 +327,7 @@ return [
 | `POST` | `/admin/login` | 登录认证（校验 `user` 表密码并写入 PHP Session） |
 | `POST` | `/admin/logout` | 退出登录并清空 Session |
 | `GET` | `/admin` | 基于 MyTSA 的 iframe 后台管理面板（需登录） |
+| `GET` | `/admin/init` | 后台面板初始化配置（来自 `config('init')`，需登录） |
 | `GET` | `/admin/me` | 当前登录状态校验（未登录返回 401） |
 | `GET` | `/admin/menu` | 后台侧边栏菜单数据 |
 | `GET` | `/admin/users` | 用户管理界面 |
@@ -594,19 +597,26 @@ return [
 
 ## 助手函数
 
-`app/common.php` 由 Composer 自动加载，参考 [ThinkPHP8 助手函数](https://doc.thinkphp.cn/v8_0/helper.html) 提供全局助手函数：
+`app/common.php` 由 Composer 自动加载，参考 [ThinkPHP8 助手函数](https://doc.thinkphp.cn/v8_0/helper.html) 与 `vendor/topthink/framework/src/helper.php` 提供全局助手函数，全部使用 `function_exists()` 保护，避免与其他扩展冲突：
 
 | 函数 | 说明 |
 |---|---|
-| `app()` | 获取当前 `App` 实例 |
+| `app($name, $args, $newInstance)` | 无参获取当前 `App` 实例；传类名时通过容器创建实例 |
+| `abort($code, $message, $header)` | 抛出 `HttpException`（由 `App` 渲染为对应状态码 JSON），传 `Response` 时直接发送 |
 | `config($name, $default)` | 配置读写：`.` 逐级查询、`?key` 判存在、数组批量/分组设置 |
 | `cache($name, $value, $options, $tag)` | 文件缓存（位于 `runtime/cache`）：读取、设置、删除、`?key` 判存在、标签清理 |
 | `cookie($name, $value, $option)` | Cookie 读写、删除（`null`）、`?name` 判存在 |
-| `env($name, $default)` | 读取环境变量，支持 `.` 转 `_` 与大写查找 |
-| `input($key, $default, $filter)` | 获取请求输入，支持 `?key` 判存在、`来源.key` 前缀与过滤器 |
+| `env($name, $default)` | 读取环境变量，支持 `.` 转 `_`、`PHP_` 前缀与 `true/false/on/off` 转换 |
+| `input($key, $default, $filter)` | 获取请求输入，支持 `?key` 判存在、`来源.key` 前缀与 `trim\|intval` 管道过滤器 |
 | `session($name, $value)` | Session 读写、删除（`null`）、清空（`null` 名称）、`?name` 判存在 |
-| `url($url, $vars, $suffix, $domain)` | 生成 URL，支持查询参数、后缀与域名 |
+| `url($url, $vars, $suffix, $domain)` | 生成 URL，支持查询参数、后缀（默认读 `app.url_suffix`）与域名 |
 | `validate($rules, $message, $batch, $failException)` | 创建验证器，支持规则数组与 `app\validate\` 验证器类 |
+| `json($data, $code, $header, $options)` | 创建 JSON 响应 |
+| `redirect($url, $code)` | 创建重定向响应 |
+| `response($data, $code, $header, $type)` | 创建 HTML / JSON 响应 |
+| `invoke($call, $args)` | 通过容器调用 callable 或实例化类（支持依赖注入） |
+| `parse_name($name, $type, $ucfirst)` | 下划线与驼峰命名互转 |
+| `dump(...$vars)` / `halt(...$vars)` | 浏览器友好的调试输出 / 输出并中断 |
 | `extend_path($path)` | 扩展类库目录（`extend/`） |
 | `app_path($path)` | 当前应用目录（`app/`） |
 | `base_path($path)` | 应用基础目录（同 `app_path()`） |
@@ -618,6 +628,7 @@ return [
 | `db()` | 获取当前 `Db` 实例 |
 | `view('index', $vars)` | 渲染原生 PHP 模板 |
 | `e($value)` | HTML 转义 |
+| `admin_user()` | 获取当前 Session 中的管理员用户 |
 | `loop($sql, $bindings, $template)` | 灵动标签：查询并循环渲染 |
 
 常用示例：
@@ -627,10 +638,12 @@ config('thumb.presets.small.w', 120);
 cache('site.stats', $stats, 3600, 'site');
 cookie('theme', 'dark', ['expire' => 86400, 'httponly' => true]);
 env('database.driver', 'sqlite');
-input('post.title', '', 'trim');
+input('post.title', '', 'trim|htmlspecialchars');
 session('user_id', 1);
 url('/docs', ['page' => 2], false, true);
 validate(['title' => 'required|max:200'])->check(input());
+abort(404, '页面不存在');
+return json(['ok' => true]);
 ```
 
 模板中还可以使用全局 `$think`，它是当前 `Db` 实例的别名：
@@ -778,6 +791,7 @@ middleware1 after
 | `Router` | 显式路由匹配 |
 | `View` | 原生 PHP 模板渲染 |
 | `Db` | SQLite / MySQL 执行器，仅提供 `query()` |
+| `HttpException` | 带状态码与响应头的 HTTP 异常，供 `abort()` 使用 |
 
 ## 设计取舍
 

@@ -36,6 +36,16 @@ final class Response
         ]);
     }
 
+    public function status(int $status): self
+    {
+        return new self($this->content, $status, $this->headers);
+    }
+
+    public function headers(array $headers): self
+    {
+        return new self($this->content, $this->status, array_merge($this->headers, $headers));
+    }
+
     public static function make(mixed $value): self
     {
         if ($value instanceof self) {

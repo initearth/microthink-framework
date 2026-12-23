@@ -195,6 +195,12 @@ final class App
 
     private function error(Throwable $e): Response
     {
+        if ($e instanceof HttpException) {
+            $data = ['error' => $e->getMessage() !== '' ? $e->getMessage() : 'HTTP ' . $e->getCode()];
+
+            return Response::json($data, $e->getCode())->headers($e->getHeaders());
+        }
+
         $data = ['error' => 'Internal Server Error'];
 
         if ($this->config['app']['debug'] ?? false) {

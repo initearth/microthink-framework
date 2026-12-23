@@ -6,6 +6,10 @@ namespace microthink\Tests;
 
 use microthink\App;
 use microthink\Cache;
+use microthink\HttpException;
+use microthink\Request;
+use microthink\Response;
+use ReflectionProperty;
 use microthink\Validate;
 use microthink\ValidateException;
 use PHPUnit\Framework\TestCase;
@@ -14,7 +18,7 @@ final class HelperTest extends TestCase
 {
     protected function setUp(): void
     {
-        $_GET = ['title' => '  hello  '];
+        $_GET = ['title' => '  hello  ', 'num' => ' 42 '];
         $_POST = ['title' => 'posted'];
         $_SERVER['REQUEST_METHOD'] = 'POST';
         $_SERVER['REQUEST_URI'] = '/docs?a=1';
@@ -26,7 +30,7 @@ final class HelperTest extends TestCase
     protected function tearDown(): void
     {
         App::reset();
-        unset($_GET['title'], $_POST['title'], $_SERVER['HTTP_HOST']);
+        unset($_GET['title'], $_GET['num'], $_POST['title'], $_SERVER['HTTP_HOST']);
     }
 
     public function testPathHelpers(): void
@@ -58,11 +62,13 @@ final class HelperTest extends TestCase
     public function testEnvHelper(): void
     {
         $_ENV['MICROTHINK_TEST_VALUE'] = 'yes';
+        $_ENV['MICROTHINK_TEST_BOOL'] = 'true';
 
         self::assertSame('yes', env('microthink.test.value'));
+        self::assertTrue(env('microthink.test.bool'));
         self::assertSame('default', env('microthink.missing', 'default'));
 
-        unset($_ENV['MICROTHINK_TEST_VALUE']);
+        unset($_ENV['MICROTHINK_TEST_VALUE'], $_ENV['MICROTHINK_TEST_BOOL']);
     }
 
     public function testInputHelper(): void
@@ -74,7 +80,10 @@ final class HelperTest extends TestCase
         self::assertSame('posted', input('post.title'));
         self::assertSame('posted', input('param.title'));
         self::assertSame('POST', input('server.REQUEST_METHOD'));
+        self::assertSame('fallback', input('server.MISSING_KEY', 'fallback'));
         self::assertSame('/docs', input('path.name'));
+
+        self::assertSame(42, input('get.num', null, 'trim|intval'));
     }
 
     public function testCacheHelper(): void
@@ -126,6 +135,55 @@ final class HelperTest extends TestCase
         self::assertSame('http://example.test/docs', url('/docs', [], false, true));
         self::assertSame('https://cdn.test/docs', url('/docs', [], false, 'https://cdn.test'));
         self::assertSame('https://example.com/x', url('https://example.com/x'));
+
+        config(['url_suffix' => '.html'], 'app');
+        self::assertSame('/docs.html', url('/docs'));
+        self::assertSame('/docs', url('/docs', [], false));
+    }
+
+    public function testTp8StyleHelpers(): void
+    {
+        $status = static fn (Response $response): int => (int) (new ReflectionProperty(Response::class, 'status'))->getValue($response);
+        $headers = static fn (Response $response): array => (array) (new ReflectionProperty(Response::class, 'headers'))->getValue($response);
+
+        self::assertSame(App::instance(), app());
+        self::assertInstanceOf(Request::class, app(Request::class));
+
+        $json = json(['ok' => true], 201, ['X-Test' => '1']);
+        self::assertSame(201, $status($json));
+        self::assertSame('1', $headers($json)['X-Test']);
+        self::assertSame('{"ok":true}', (string) (new ReflectionProperty(Response::class, 'content'))->getValue($json));
+
+        $redirect = redirect('/docs', 301);
+        self::assertSame(301, $status($redirect));
+        self::assertSame('/docs', $headers($redirect)['Location']);
+
+        $html = response('<p>hi</p>', 202, ['X-Html' => '1']);
+        self::assertSame(202, $status($html));
+        self::assertSame('<p>hi</p>', (string) (new ReflectionProperty(Response::class, 'content'))->getValue($html));
+
+        $jsonResponse = response(['a' => 1], 203, [], 'json');
+        self::assertSame(203, $status($jsonResponse));
+        self::assertSame('{"a":1}', (string) (new ReflectionProperty(Response::class, 'content'))->getValue($jsonResponse));
+
+        self::assertSame('hello world', invoke(static fn (string $name): string => 'hello ' . $name, ['name' => 'world']));
+        self::assertSame('user_profile', parse_name('UserProfile'));
+        self::assertSame('userProfile', parse_name('user_profile', 1, false));
+        self::assertSame('UserProfile', parse_name('user_profile', 1));
+
+        try {
+            abort(404, '页面不存在', ['X-Error' => '1']);
+            self::fail('应抛出 HttpException');
+        } catch (HttpException $e) {
+            self::assertSame(404, $e->getCode());
+            self::assertSame('页面不存在', $e->getMessage());
+            self::assertSame(['X-Error' => '1'], $e->getHeaders());
+
+            $error = new \ReflectionMethod(App::class, 'error');
+            $response = $error->invoke(App::instance(), $e);
+            self::assertSame(404, $status($response));
+            self::assertSame('{"error":"页面不存在"}', (string) (new ReflectionProperty(Response::class, 'content'))->getValue($response));
+        }
     }
 
     public function testValidateHelper(): void
