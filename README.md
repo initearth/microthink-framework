@@ -73,7 +73,6 @@ microthink-framework/
 ├─ database/
 │  ├─ schema.sql
 │  ├─ schema.mysql.sql
-│  └─ init.php
 └─ src/
    ├─ App.php
    ├─ Container.php
@@ -181,14 +180,17 @@ MySQL 数据库需要提前创建。
 feedback.bid           → category.bid
 ```
 
-根据当前驱动初始化数据库：
+根据当前驱动导入对应的表结构脚本（含最小示例数据）：
 
 ```bash
-php database/init.php
+# SQLite（默认路径见 config/database.php）
+sqlite3 database/app.sqlite < database/schema.sql
+
+# MySQL（需先创建数据库）
+mysql -u root -p microthink < database/schema.mysql.sql
 ```
 
-该脚本会根据 `database.driver` 自动选择驱动和表结构脚本，并写入最小示例数据。
-SQLite 下会生成 `database/app.sqlite`，初始化完成后应用即可正常访问。
+导入完成后应用即可正常访问。
 
 ## 运行
 

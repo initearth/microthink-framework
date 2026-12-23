@@ -138,7 +138,7 @@ $tagClose = '[/' . 't:loop]';
                 </div>
                 <div class="layui-card-body">
                     <?php if ($tables === []): ?>
-                        <div class="docs-empty">数据库尚未初始化，请先运行安装向导或 <code>php database/init.php</code>。</div>
+                        <div class="docs-empty">数据库尚未初始化，请先导入 <code>database/schema.sql</code> 或 <code>database/schema.mysql.sql</code>。</div>
                     <?php else: ?>
                         <div class="docs-badges">
                             <?php foreach ($tables as $table): ?>
