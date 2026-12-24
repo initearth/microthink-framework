@@ -1,128 +1,484 @@
 <?php
+if (!isset($theme)) {
+    $theme = '/theme/index';
+}
 if (!isset($siteName)) {
-    $siteName = 'microthink-framework';
+    $siteName = '摩亭(MORETION)官方网站';
+}
+if (!isset($siteIntro)) {
+    $siteIntro = '';
+}
+if (!isset($adminEmail)) {
+    $adminEmail = '';
 }
 if (!isset($categories) || !is_array($categories)) {
     $categories = [];
+}
+if (!isset($bestSellers) || !is_array($bestSellers)) {
+    $bestSellers = [];
+}
+if (!isset($newArrivals) || !is_array($newArrivals)) {
+    $newArrivals = [];
 }
 ?>
 <!doctype html>
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>提交反馈 - [!--siteName--]</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1b2f4b">
+    <meta name="keywords" content="摩亭,MORETION,细胞新生,护肤">
+    <meta name="description" content="[!--siteIntro--]">
+    <title>[!--siteName--]</title>
     <link rel="stylesheet" href="/theme/ui/layui/css/layui.css">
-    <link rel="stylesheet" href="/theme/index/css/index.css">
+    <link rel="stylesheet" href="[!--theme--]/css/index.css">
 </head>
-<body class="home-body">
-<header class="home-header">
-    <div class="layui-container home-nav-wrap">
-        <ul class="layui-nav home-nav home-nav-brand">
-            <li class="layui-nav-item">
-                <span class="home-brand">
-                    <span class="home-brand-mark">m</span>
-                    <span>[!--siteName--]</span>
-                </span>
-            </li>
-        </ul>
+<body class="site-home" id="top">
+<header class="site-header" id="site-header">
+    <div class="site-header-inner">
+        <a class="site-logo" href="#top" aria-label="MORETION 摩亭">
+            <span class="site-logo-mark">M</span>
+            <span class="site-logo-text">
+                <strong>MORETION</strong>
+                <small>摩亭 · 官方网站</small>
+            </span>
+        </a>
+
+        <nav class="site-nav" id="site-nav" aria-label="主导航">
+            <a href="#top" class="is-active">网站首页</a>
+            <a href="#campaign">品牌主张</a>
+            <a href="#brand">走进摩亭</a>
+            <a href="#best">畅销明星</a>
+            <a href="#new">热销新品</a>
+            <a href="#featured">专题精选</a>
+            <a href="{:url('/article')}">文章中心</a>
+            <a href="#contact">联系我们</a>
+        </nav>
+
+        <div class="site-header-actions">
+            <button type="button" class="site-icon-btn" id="search-toggle" aria-label="搜索产品">
+                <i class="layui-icon layui-icon-search"></i>
+            </button>
+            <a class="site-header-cta" href="#contact">在线咨询</a>
+            <button type="button" class="site-icon-btn site-menu-btn" id="menu-toggle" aria-label="展开菜单">
+                <i class="layui-icon layui-icon-menu-fill"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="site-search-panel" id="search-panel" hidden>
+        <div class="site-search-inner">
+            <i class="layui-icon layui-icon-search"></i>
+            <input type="search" id="product-search" placeholder="搜索产品、套装或功效..." autocomplete="off">
+            <button type="button" class="site-search-close" id="search-close"><i class="layui-icon layui-icon-close"></i></button>
+        </div>
     </div>
 </header>
 
-<section class="home-hero">
-    <div class="layui-container">
-        <span class="home-hero-tag">用户反馈</span>
-        <h1>告诉我们您的想法</h1>
-        <p>问题反馈、功能建议或使用体验都可以提交，我们会尽快查看。</p>
+<section class="site-hero" id="hero" aria-label="品牌展示">
+    <div class="hero-slides">
+        <div class="hero-slide is-active" data-slide="0">
+            <div class="hero-mark">MORETION</div>
+            <h1>为中国女性专研 13 年<br>娇嫩盈弹 愈现迷人</h1>
+            <p class="hero-sub">MORETION · 摩亭官方旗舰店</p>
+            <a class="hero-btn" href="#best">探索畅销产品</a>
+        </div>
+        <div class="hero-slide" data-slide="1">
+            <div class="hero-mark">MORETION</div>
+            <h1>以科技之名<br>礼赞自然之美</h1>
+            <p class="hero-sub">Science and purity, crafted for timeless beauty</p>
+            <a class="hero-btn" href="#brand">了解摩亭品牌</a>
+        </div>
+        <div class="hero-slide" data-slide="2">
+            <div class="hero-mark">MORETION</div>
+            <h1>全新细胞新生科技<br>让美由内而生</h1>
+            <p class="hero-sub">Confidence begins within — MORETION</p>
+            <a class="hero-btn" href="#contact">咨询专属方案</a>
+        </div>
+    </div>
+
+    <button type="button" class="hero-arrow hero-arrow-prev" id="hero-prev" aria-label="上一张">
+        <i class="layui-icon layui-icon-left"></i>
+    </button>
+    <button type="button" class="hero-arrow hero-arrow-next" id="hero-next" aria-label="下一张">
+        <i class="layui-icon layui-icon-right"></i>
+    </button>
+    <div class="hero-indicator">
+        <span class="hero-current" id="hero-current">01</span>
+        <span class="hero-sep">/</span>
+        <span class="hero-total">03</span>
+        <div class="hero-dots" id="hero-dots">
+            <button type="button" class="is-active" data-index="0" aria-label="第 1 张"></button>
+            <button type="button" data-index="1" aria-label="第 2 张"></button>
+            <button type="button" data-index="2" aria-label="第 3 张"></button>
+        </div>
     </div>
 </section>
 
-<main class="layui-container home-main">
-    <div class="layui-row">
-        <div class="layui-col-md10 layui-col-md-offset1">
-            <div class="layui-card home-card">
-                <div class="layui-card-header"><i class="layui-icon layui-icon-edit"></i> 填写反馈内容</div>
-                <div class="layui-card-body">
-                    <form class="layui-form home-form" id="home-feedback-form" action="/feedback" method="post" lay-filter="home-feedback-form">
-                        <div class="layui-form-item">
-                            <label class="layui-form-label" for="bid">反馈分类</label>
-                            <div class="layui-input-block">
-                                <select name="bid" id="bid" required lay-verify="required">
-                                    [t:loopr={$categories}]
-                                        <option value="[!--bid--]">[!--bname--]</option>
-                                    [/t:loopr]
-                                    [t:if condition="$categories === []"]
-                                        <option value="">暂无分类</option>
-                                    [/t:if]
-                                </select>
-                            </div>
-                        </div>
+<section class="section section-campaign" id="campaign">
+    <div class="container">
+        <div class="campaign-wrap">
+            <div class="campaign-copy">
+                <span class="campaign-brand">MORETION <i>|</i> 摩亭官方旗舰店</span>
+                <p class="campaign-years">为中国女性专研 <strong>13</strong> 年</p>
+                <h2>娇嫩盈弹<br>愈现迷人</h2>
+                <p class="campaign-desc">以全新细胞新生科技，专注中国女性肌肤需求，让每一次护理都见证由内而外的自信蜕变。</p>
+                <a class="campaign-btn" href="#best">查看畅销套装</a>
+            </div>
+            <div class="campaign-visual">
+                <img src="[!--theme--]/images/moretion-poster.png" alt="摩亭官方旗舰店 为中国女性专研13年 娇嫩盈弹 愈现迷人">
+            </div>
+        </div>
+    </div>
+</section>
 
-                        <div class="layui-form-item">
-                            <label class="layui-form-label" for="title">标题</label>
-                            <div class="layui-input-block">
-                                <input type="text" id="title" name="title" required
-                                       lay-verify="required|title" maxlength="200"
-                                       placeholder="请输入反馈标题（不超过 200 字）" class="layui-input">
-                            </div>
-                        </div>
+<section class="section section-brand" id="brand">
+    <div class="container">
+        <div class="section-heading">
+            <span class="heading-en">OUR BRAND</span>
+            <h2>我们的品牌</h2>
+        </div>
 
-                        <div class="layui-form-item layui-form-text">
-                            <label class="layui-form-label" for="saytext">内容</label>
-                            <div class="layui-input-block">
-                                <textarea id="saytext" name="saytext" required
-                                          lay-verify="required|content" maxlength="5000"
-                                          placeholder="请详细描述您的问题或建议（不超过 5000 字）"
-                                          class="layui-textarea home-textarea"></textarea>
-                            </div>
-                        </div>
+        <div class="brand-grid">
+            <article class="brand-card brand-card-large">
+                <div class="brand-card-media brand-media-alps">
+                    <span class="brand-media-tag">MORETION · SWITZERLAND INSPIRED</span>
+                    <div class="brand-media-title">摩亭 <em>MoreTion</em></div>
+                    <p>细胞新生科技 · 自然之美</p>
+                </div>
+                <div class="brand-card-body">
+                    <h3>科技点亮自然之美</h3>
+                    <p>[!--siteIntro--]</p>
+                    <a class="text-link" href="#contact">了解更多 <i class="layui-icon layui-icon-right"></i></a>
+                </div>
+            </article>
 
+            <div class="brand-card-stack">
+                <article class="brand-card brand-card-small">
+                    <div class="brand-card-media brand-media-blue">
+                        <span class="brand-media-tag">SIGNATURE SERIES</span>
+                        <div class="brand-media-title">赋盈紧塑系列</div>
+                    </div>
+                    <div class="brand-card-body">
+                        <h3>专利成分 · 清爽易吸收</h3>
+                        <p>以轻盈精华质地，配合赋盈紧塑配方，让每一次护理都成为从容自信的开始。</p>
+                    </div>
+                </article>
+
+                <article class="brand-card brand-card-small">
+                    <div class="brand-card-media brand-media-teal">
+                        <span class="brand-media-tag">CELLULAR RENEWAL</span>
+                        <div class="brand-media-title">细胞新生科技</div>
+                    </div>
+                    <div class="brand-card-body">
+                        <h3>挑战传统化学护肤理念</h3>
+                        <p>不懈发现并破译大自然的美丽奇迹，以温和科技陪伴女性由内而外的蜕变。</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-products" id="best">
+    <div class="container">
+        <div class="section-heading">
+            <span class="heading-en">BEST SELLERS</span>
+            <h2>畅销明星</h2>
+        </div>
+
+        <div class="product-grid" id="best-sellers">
+            [t:loopr={$bestSellers}]
+            <article class="product-card" data-search="[!--name--] [!--subtitle--] [!--description--]">
+                <div class="product-visual" role="img" aria-label="[!--name--]">
+                    <span class="product-badge">[!--subtitle--]</span>
+                </div>
+                <div class="product-info">
+                    <h3>[!--name--]</h3>
+                    <p class="product-desc">[!--description--]</p>
+                    <div class="product-price-row">
+                        <span class="product-price"><em>¥</em>[!--price_display--]</span>
+                        <del class="product-market">¥[!--market_price_display--]</del>
+                    </div>
+                    <button type="button" class="layui-btn product-consult" data-product="[!--name--]">立即咨询</button>
+                </div>
+            </article>
+            [/t:loopr]
+            [t:if condition="$bestSellers === []"]
+            <p class="section-empty">暂无上架产品，敬请期待。</p>
+            [/t:if]
+        </div>
+        <p class="search-empty" id="search-empty" hidden>没有找到匹配的产品，试试其他关键词或直接留言咨询。</p>
+    </div>
+</section>
+
+<section class="section section-new" id="new">
+    <div class="container">
+        <div class="section-heading">
+            <span class="heading-en">NEW ARRIVALS</span>
+            <h2>热销新品</h2>
+        </div>
+
+        <div class="feature-grid" id="new-arrivals">
+            [t:loopr={$newArrivals}]
+            <article class="feature-card" data-search="[!--name--] [!--subtitle--] [!--description--]">
+                <div class="feature-visual" role="img" aria-label="[!--name--]">
+                    <span class="product-badge">NEW</span>
+                </div>
+                <div class="feature-info">
+                    <span class="feature-tag">[!--subtitle--]</span>
+                    <h3>[!--name--]</h3>
+                    <p>[!--description--]</p>
+                    <div class="product-price-row">
+                        <span class="product-price"><em>¥</em>[!--price_display--]</span>
+                        <del class="product-market">¥[!--market_price_display--]</del>
+                    </div>
+                    <button type="button" class="layui-btn product-consult" data-product="[!--name--]">了解详情</button>
+                </div>
+            </article>
+            [/t:loopr]
+            [t:if condition="$newArrivals === []"]
+            <p class="section-empty">暂无新品信息。</p>
+            [/t:if]
+        </div>
+    </div>
+</section>
+
+<section class="section section-featured" id="featured">
+    <div class="container">
+        <div class="section-heading">
+            <span class="heading-en">FEATURED STORIES</span>
+            <h2>专题精选</h2>
+        </div>
+
+        <div class="article-grid">
+            <article class="article-card">
+                <div class="article-media article-media-1"><span>01</span></div>
+                <div class="article-body">
+                    <h3>天生胸小该怎么办</h3>
+                    <p>胸部过小是指妇女青春期后胸部发育不好形成胸部不够好的问题。</p>
+                    <button type="button" class="text-link article-read" data-title="天生胸小该怎么办"
+                            data-content="胸部过小是指妇女青春期后胸部发育不好形成胸部不够好的问题。摩亭以全新细胞新生科技，结合赋盈紧塑系列护理方案，为不同阶段的女性提供温和、科学的日常护理建议。具体方案可在线咨询我们的专属顾问。">
+                        阅读全文 <i class="layui-icon layui-icon-right"></i>
+                    </button>
+                </div>
+            </article>
+
+            <article class="article-card">
+                <div class="article-media article-media-2"><span>02</span></div>
+                <div class="article-body">
+                    <h3>产后如何恢复胸部呢</h3>
+                    <p>女人的生产，无疑是对身材的最大挑战，无论少女时期拥有多么曼妙的身材。</p>
+                    <button type="button" class="text-link article-read" data-title="产后如何恢复胸部呢"
+                            data-content="女人的生产，无疑是对身材的最大挑战，无论少女时期拥有多么曼妙的身材。产后妈妈装专为产后恢复阶段设计，配合规律护理与健康作息，帮助您循序渐进找回自信状态。更多护理细节欢迎留言咨询。">
+                        阅读全文 <i class="layui-icon layui-icon-right"></i>
+                    </button>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section-service">
+    <div class="container">
+        <div class="service-list">
+            <div class="service-item">
+                <i class="layui-icon layui-icon-ok-circle"></i>
+                <span>官方正品</span>
+            </div>
+            <div class="service-item">
+                <i class="layui-icon layui-icon-service"></i>
+                <span>售后无忧</span>
+            </div>
+            <div class="service-item">
+                <i class="layui-icon layui-icon-headset"></i>
+                <span>专属顾问</span>
+            </div>
+            <div class="service-item">
+                <i class="layui-icon layui-icon-rmb"></i>
+                <span>安心选购</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-links">
+    <div class="container">
+        <div class="section-heading">
+            <span class="heading-en">LINKS</span>
+            <h2>友情链接</h2>
+        </div>
+        <div class="links-row">
+            <a href="#brand" class="links-wordmark">MORETION <small>摩亭</small></a>
+            <a href="#best" class="links-wordmark">SIGNATURE <small>赋盈紧塑</small></a>
+            <a href="#new" class="links-wordmark">RENEWAL <small>细胞新生</small></a>
+        </div>
+    </div>
+</section>
+
+<section class="section section-contact" id="contact">
+    <div class="container">
+        <div class="section-heading">
+            <span class="heading-en">CONTACT US</span>
+            <h2>留言咨询</h2>
+        </div>
+
+        <div class="contact-wrap">
+            <div class="contact-info">
+                <h3>与我们联系</h3>
+                <p>无论您是想了解产品套装、咨询护理方案，还是反馈使用体验，都欢迎留下信息，我们将尽快与您联系。</p>
+                [t:if condition="$adminEmail !== ''"]
+                <p class="contact-email"><i class="layui-icon layui-icon-cellphone"></i> 服务邮箱：[!--adminEmail--]</p>
+                [/t:if]
+                <p class="contact-note">工作时间：周一至周日 09:00 - 18:00</p>
+            </div>
+
+            <form class="layui-form contact-form" id="contact-form" action="{:url('/feedback')}" method="post" lay-filter="contact-form">
+                <div class="layui-form-item">
+                    <label class="layui-form-label layui-form-label-col" for="bid">咨询类型 <span class="m-required">*</span></label>
+                    <div class="layui-input-block m-input-block">
+                        <select name="bid" id="bid" required lay-verify="required">
+                            [t:loopr={$categories}]
+                            <option value="[!--bid--]">[!--bname--]</option>
+                            [/t:loopr]
+                            [t:if condition="$categories === []"]
+                            <option value="">暂无分类</option>
+                            [/t:if]
+                        </select>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <label class="layui-form-label layui-form-label-col" for="title">标题 <span class="m-required">*</span></label>
+                    <div class="layui-input-block m-input-block">
+                        <input type="text" id="title" name="title" required lay-verify="required|mtitle"
+                               maxlength="200" placeholder="请输入咨询标题（不超过 200 字）" class="layui-input">
+                    </div>
+                </div>
+
+                <div class="layui-form-item layui-form-text">
+                    <label class="layui-form-label layui-form-label-col" for="saytext">内容 <span class="m-required">*</span></label>
+                    <div class="layui-input-block m-input-block">
+                        <textarea id="saytext" name="saytext" required lay-verify="required|mcontent"
+                                  maxlength="5000" placeholder="请描述您的需求或问题（不超过 5000 字）"
+                                  class="layui-textarea contact-textarea"></textarea>
+                        <div class="m-counter"><span id="saytext-count">0</span> / 5000</div>
+                    </div>
+                </div>
+
+                <div class="layui-row layui-col-space12">
+                    <div class="layui-col-xs12 layui-col-sm6">
                         <div class="layui-form-item">
-                            <label class="layui-form-label" for="name">姓名</label>
-                            <div class="layui-input-block">
+                            <label class="layui-form-label layui-form-label-col" for="name">姓名</label>
+                            <div class="layui-input-block m-input-block">
                                 <input type="text" id="name" name="name" maxlength="60"
                                        placeholder="选填" autocomplete="name" class="layui-input">
                             </div>
                         </div>
-
-                        <div class="layui-row layui-col-space16">
-                            <div class="layui-col-md6">
-                                <div class="layui-form-item">
-                                    <label class="layui-form-label" for="email">邮箱</label>
-                                    <div class="layui-input-block">
-                                        <input type="email" id="email" name="email" maxlength="120"
-                                               lay-verify="email" placeholder="选填，便于回复" autocomplete="email"
-                                               class="layui-input">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="layui-col-md6">
-                                <div class="layui-form-item">
-                                    <label class="layui-form-label" for="mycall">电话</label>
-                                    <div class="layui-input-block">
-                                        <input type="text" id="mycall" name="mycall" maxlength="60"
-                                               placeholder="选填" autocomplete="tel" class="layui-input">
-                                    </div>
-                                </div>
+                    </div>
+                    <div class="layui-col-xs12 layui-col-sm6">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label layui-form-label-col" for="mycall">电话</label>
+                            <div class="layui-input-block m-input-block">
+                                <input type="tel" id="mycall" name="mycall" maxlength="60"
+                                       placeholder="选填" autocomplete="tel" class="layui-input">
                             </div>
                         </div>
-
-                        <div class="layui-form-item home-actions">
-                            <div class="layui-input-block">
-                                <button type="submit" class="layui-btn" lay-submit lay-filter="home-feedback-submit">
-                                    提交反馈
-                                </button>
-                                <button type="reset" class="layui-btn layui-btn-primary">重置</button>
-                            </div>
-                        </div>
-                    </form>
+                    </div>
                 </div>
-            </div>
+
+                <div class="layui-form-item">
+                    <label class="layui-form-label layui-form-label-col" for="email">邮箱</label>
+                    <div class="layui-input-block m-input-block">
+                        <input type="email" id="email" name="email" maxlength="120" lay-verify="memail"
+                               placeholder="选填，便于回复" autocomplete="email" class="layui-input">
+                    </div>
+                </div>
+
+                <div class="layui-form-item contact-actions">
+                    <button type="submit" class="layui-btn contact-submit" lay-submit lay-filter="contact-submit">提交咨询</button>
+                    <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+                </div>
+            </form>
         </div>
     </div>
-</main>
+</section>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <div class="site-logo site-logo-footer">
+                    <span class="site-logo-mark">M</span>
+                    <span class="site-logo-text">
+                        <strong>MORETION</strong>
+                        <small>摩亭 · 官方网站</small>
+                    </span>
+                </div>
+                <p>发掘天然新生科技，绽放女性自信之美</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>走进摩亭</h4>
+                <a href="#brand">品牌故事</a>
+                <a href="#brand">细胞新生科技</a>
+                <a href="{:url('/article')}">文章中心</a>
+                <a href="#contact">联系我们</a>
+            </div>
+            <div class="footer-col">
+                <h4>产品中心</h4>
+                <a href="#best">畅销明星</a>
+                <a href="#new">热销新品</a>
+                <a href="#featured">专题精选</a>
+            </div>
+            <div class="footer-col">
+                <h4>客户服务</h4>
+                <a href="#contact">在线咨询</a>
+                <a href="#contact">售后反馈</a>
+                <a href="javascript:;" data-wechat-open>微信客服</a>
+                <a href="#top">回到顶部</a>
+            </div>
+            <div class="footer-col">
+                <h4>开发支持</h4>
+                <a href="{:url('/docs')}">开发文档</a>
+                <a href="{:url('/docs')}">框架概览</a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>Copyright © 2026 [!--siteName--] · Powered by microthink-framework</span>
+            <a href="{:url('/docs')}">开发文档</a>
+        </div>
+    </div>
+</footer>
+
+<div class="site-float-tools">
+    <div class="wechat-popover" id="wechat-popover" hidden>
+        <div class="wechat-popover-head"><i class="layui-icon layui-icon-login-wechat"></i> 微信咨询</div>
+        <img class="wechat-qr" src="[!--wechatQr--]" alt="微信客服二维码">
+        [t:if condition="$wechatId !== ''"]
+        <p class="wechat-id">微信号：<span id="wechat-id-text">[!--wechatId--]</span>
+            <button type="button" id="wechat-copy">复制</button></p>
+        [/t:if]
+        <p class="wechat-hint">扫码添加摩亭专属顾问，咨询产品与护理方案</p>
+    </div>
+    <button type="button" class="wechat-btn" id="wechat-toggle" aria-label="微信咨询" aria-expanded="false">
+        <i class="layui-icon layui-icon-login-wechat"></i>
+    </button>
+</div>
+
+<button type="button" class="back-top" id="back-top" aria-label="回到顶部">
+    <i class="layui-icon layui-icon-top"></i>
+</button>
+
+<nav class="mobile-tabbar" aria-label="快捷导航">
+    <a href="#top" class="is-active"><i class="layui-icon layui-icon-home"></i><span>首页</span></a>
+    <a href="#best"><i class="layui-icon layui-icon-cart-simple"></i><span>产品</span></a>
+    <a href="#contact"><i class="layui-icon layui-icon-service"></i><span>咨询</span></a>
+    <a href="#top" class="tab-top"><i class="layui-icon layui-icon-top"></i><span>顶部</span></a>
+</nav>
 
 <script src="/theme/ui/layui/layui.js"></script>
-<script src="/theme/index/js/index.js"></script>
+<script src="[!--theme--]/js/index.js"></script>
 </body>
 </html>

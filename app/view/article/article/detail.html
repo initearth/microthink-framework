@@ -1,0 +1,103 @@
+<?php
+$siteName = isset($siteName) ? (string) $siteName : 'microthink-framework';
+$article = isset($article) && is_array($article) ? $article : [];
+$prev = isset($prev) && is_array($prev) ? $prev : [];
+$next = isset($next) && is_array($next) ? $next : [];
+$related = isset($related) && is_array($related) ? $related : [];
+?>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title><?= e((string) ($article['title'] ?? '文章详情')) ?> - [!--siteName--]</title>
+    <link rel="stylesheet" href="/theme/ui/layui/css/layui.css">
+    <link rel="stylesheet" href="/theme/index/css/index.css">
+    <link rel="stylesheet" href="/theme/index/css/article.css">
+</head>
+<body class="site-home">
+<header class="site-header is-scrolled">
+    <div class="site-header-inner">
+        <a class="site-logo" href="/">
+            <span class="site-logo-mark">M</span>
+            <span class="site-logo-text"><strong>MORETION</strong><small>摩亭 · 官方网站</small></span>
+        </a>
+        <nav class="site-nav">
+            <a href="/">网站首页</a>
+            <a href="{:url('/article')}" class="is-active">文章中心</a>
+            <a href="{:url('/article/categories')}">栏目目录</a>
+            <a href="{:url('/docs')}">开发文档</a>
+        </nav>
+    </div>
+</header>
+
+<main class="article-page container">
+    <div class="article-breadcrumb">
+        <a href="/">首页</a><span>/</span>
+        <a href="{:url('/article')}">文章中心</a>
+        <?php if ((int) ($article['cid'] ?? 0) > 0): ?>
+            <span>/</span><a href="<?= e(url('/article/category/' . (int) $article['cid'])) ?>"><?= e((string) ($article['category_title'] ?? '')) ?></a>
+        <?php endif; ?>
+        <span>/</span><span>正文</span>
+    </div>
+
+    <div class="article-layout article-detail-layout">
+        <article class="article-main article-detail">
+            <h1><?= e((string) ($article['title'] ?? '')) ?></h1>
+            <?php if (($article['ftitle'] ?? '') !== ''): ?>
+                <p class="article-subtitle"><?= e((string) $article['ftitle']) ?></p>
+            <?php endif; ?>
+
+            <div class="article-detail-meta">
+                <span>栏目：<?= e((string) ($article['category_title'] ?? '未分类')) ?></span>
+                <span>作者：<?= e((string) ($article['username'] ?? 'admin')) ?></span>
+                <span>来源：<?= e((string) ($article['befrom'] ?? '')) ?></span>
+                <span>时间：<?= date('Y-m-d H:i', (int) ($article['create_time'] ?? 0)) ?></span>
+                <span>浏览：<?= (int) ($article['onclick'] ?? 0) ?></span>
+            </div>
+
+            <div class="article-content"><?= (string) ($article['newstext'] ?? '') ?></div>
+
+            <?php if (($article['infotags'] ?? '') !== ''): ?>
+                <div class="article-tags">标签：<?= e((string) $article['infotags']) ?></div>
+            <?php endif; ?>
+
+            <div class="article-nav">
+                <?php if ($prev !== []): ?>
+                    <a href="<?= e(url('/article/detail/' . (int) $prev['id'])) ?>">上一篇：<?= e((string) $prev['title']) ?></a>
+                <?php else: ?>
+                    <span>上一篇：没有了</span>
+                <?php endif; ?>
+                <?php if ($next !== []): ?>
+                    <a href="<?= e(url('/article/detail/' . (int) $next['id'])) ?>">下一篇：<?= e((string) $next['title']) ?></a>
+                <?php else: ?>
+                    <span>下一篇：没有了</span>
+                <?php endif; ?>
+            </div>
+        </article>
+
+        <aside class="article-side">
+            <div class="article-side-card">
+                <h3>相关推荐</h3>
+                <?php if ($related !== []): ?>
+                    <ul class="article-related">
+                        <?php foreach ($related as $item): ?>
+                            <li><a href="<?= e(url('/article/detail/' . (int) $item['id'])) ?>"><?= e((string) $item['title']) ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php else: ?>
+                    <p class="article-side-empty">暂无相关文章</p>
+                <?php endif; ?>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-bottom">
+        <span>Copyright © 2026 [!--siteName--] · Powered by microthink-framework</span>
+        <a href="{:url('/docs')}">开发文档</a>
+    </div>
+</footer>
+</body>
+</html>

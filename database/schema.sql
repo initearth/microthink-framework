@@ -217,18 +217,139 @@ CREATE INDEX IF NOT EXISTS idx_store_user_status
 
 INSERT OR IGNORE INTO feedback_category (bid, bname, bzs, enter, mustenter, groupid, usernames)
 VALUES (1, '默认反馈', '默认反馈分类', 'title,name,email,mycall,saytext', 'title,saytext', 0, ',admin,');
+INSERT OR IGNORE INTO feedback_category (bid, bname, bzs, enter, mustenter, groupid, usernames)
+VALUES (2, '产品咨询', '产品与套餐咨询', 'title,name,email,mycall,saytext', 'title,saytext', 0, ',admin,'),
+       (3, '售后服务', '订单与售后问题', 'title,name,email,mycall,saytext', 'title,saytext', 0, ',admin,');
 
 INSERT OR IGNORE INTO feedback (id, bid, title, saytext, name, email, mycall, ip, username, haveread)
 VALUES (1, 1, '使用反馈', '框架很好用', '访客', 'guest@example.com', '', '127.0.0.1', '', 0);
 
 INSERT OR IGNORE INTO website (id, site_name, site_url, admin_email, site_keywords, site_intro)
-VALUES (1, 'microthink-framework', '', 'admin@example.com', 'mini,framework', 'A minimal PHP framework');
+VALUES (1, '摩亭(MORETION)官方网站', '', 'service@moretion.com', '摩亭,MORETION,细胞新生,护肤', '摩亭（MoreTion）以全新细胞新生科技，挑战传统化学护肤理念，不懈发现并破译大自然的美丽奇迹，令每一位爱美的女性都能享受到科技创新所带来的自然之美。');
 
 INSERT OR IGNORE INTO setting (id)
 VALUES (1);
 
 INSERT OR IGNORE INTO product_category (id, name, description, sort)
-VALUES (1, '默认分类', '默认商品分类', 0);
+VALUES (1, '畅销明星', '经典热销产品套装', 1),
+       (2, '热销新品', '全新上市护肤单品', 2);
 
-INSERT OR IGNORE INTO product (id, cid, name, subtitle, description, price, market_price, stock, unit)
-VALUES (1, 1, '示例商品', 'framework demo', '示例商品描述', 99.00, 129.00, 100, '件');
+INSERT OR IGNORE INTO product (id, cid, name, subtitle, description, price, market_price, stock, unit, sort)
+VALUES (1, 1, '惊喜体验装含三盒6瓶霜', '三盒共6瓶', '适合想要初步体验产品效果的女性朋友', 1280.00, 1580.00, 100, '套', 1),
+       (2, 1, '产后妈妈装含九盒18瓶霜', '九盒共18瓶', '适合产后需要恢复胸部的产后妈妈人群', 2990.00, 3680.00, 100, '套', 2),
+       (3, 1, '防衰坚挺装含六盒12瓶霜', '六盒共12瓶', '乳房发育不良，平坦瘦小或乳房左右不对称的年轻女性。建议19-35年龄段女性适用', 2280.00, 2880.00, 100, '套', 3),
+       (4, 1, '丰满重生装十二盒24瓶霜', '十二盒共24瓶', '乳房先天发育不良胸部小，并且生育哺乳后又出现乳房下垂、干瘪、松弛、缩水的女性。', 3680.00, 4380.00, 100, '套', 4),
+       (5, 2, '摩亭赋盈紧塑美乳精华露3瓶', '专利成分 · 清爽易吸收', '专利成分精华质地，清爽不黏腻好吸收，赋盈紧塑让你抬头“挺”胸，恢复自信', 1197.00, 1497.00, 100, '组', 1);
+
+-- 文章栏目主表
+CREATE TABLE IF NOT EXISTS article_category (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT, -- 栏目ID
+    pid          INTEGER NOT NULL DEFAULT 0, -- 父栏目ID
+    icon         TEXT    NOT NULL DEFAULT '',
+    title        TEXT    NOT NULL DEFAULT '', -- 栏目名称
+    name         TEXT    NOT NULL DEFAULT '',
+    ftitle       TEXT    NOT NULL DEFAULT '', -- 栏目别名
+    titlepic     TEXT    NOT NULL DEFAULT '', -- 栏目缩略图
+    sonclass     TEXT    DEFAULT NULL, -- 终极栏目ID集合，如 |1|2|
+    featherclass TEXT    DEFAULT NULL, -- 父级栏目ID链，如 |1|2|
+    islast       INTEGER NOT NULL DEFAULT 1, -- 是否终极栏目：1是，0否
+    sort         INTEGER NOT NULL DEFAULT 0, -- 排序，越小越前
+    status       INTEGER NOT NULL DEFAULT 1, -- 状态：1启用，0禁用
+    classpath    TEXT    NOT NULL DEFAULT '', -- 栏目存放目录
+    titleurl     TEXT    NOT NULL DEFAULT '', -- 栏目绑定域名或链接
+    open_type    TEXT    NOT NULL DEFAULT '',
+    showclass    INTEGER NOT NULL DEFAULT 0, -- 是否显示到导航：0显示，1不显示
+    listtempid   INTEGER NOT NULL DEFAULT 0, -- 列表模板ID
+    newstempid   INTEGER NOT NULL DEFAULT 0, -- 内容模板ID
+    classtempid  INTEGER NOT NULL DEFAULT 0, -- 封面模板ID
+    lencord      INTEGER NOT NULL DEFAULT 20, -- 每页显示条数
+    maxnum       INTEGER NOT NULL DEFAULT 0, -- 显示总记录数
+    checked      INTEGER NOT NULL DEFAULT 1, -- 信息默认审核：1直接审核，0未审核
+    addreinfo    INTEGER NOT NULL DEFAULT 1, -- 发布信息生成内容页：1生成，0不生成
+    nreclass     INTEGER NOT NULL DEFAULT 0, -- 生成栏目页：0生成，1不生成
+    nreinfo      INTEGER NOT NULL DEFAULT 0, -- 生成内容页：0生成，1不生成
+    intro        TEXT    NOT NULL DEFAULT '', -- 栏目简介
+    keywords     TEXT    NOT NULL DEFAULT '', -- 页面关键字
+    description  TEXT    NOT NULL DEFAULT '',
+    allinfos     INTEGER NOT NULL DEFAULT 0, -- 栏目信息总数
+    infos        INTEGER NOT NULL DEFAULT 0, -- 审核通过信息数
+    onclick      INTEGER NOT NULL DEFAULT 0, -- 点击数
+    site_id      INTEGER NOT NULL DEFAULT 0, -- 站点ID，关联 website.id
+    havehtml     INTEGER NOT NULL DEFAULT 0, -- 是否生成过HTML标记：1为已生成，0为未生成
+    create_time  INTEGER NOT NULL DEFAULT 0,
+    update_time  INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_article_category_pid ON article_category (pid);
+CREATE INDEX IF NOT EXISTS idx_article_category_islast ON article_category (islast);
+CREATE INDEX IF NOT EXISTS idx_article_category_status_sort ON article_category (status, sort);
+CREATE INDEX IF NOT EXISTS idx_article_category_showclass ON article_category (showclass);
+CREATE INDEX IF NOT EXISTS idx_article_category_site_pid ON article_category (site_id, pid);
+CREATE INDEX IF NOT EXISTS idx_article_category_site_sort ON article_category (site_id, sort);
+
+-- 文章信息主表
+CREATE TABLE IF NOT EXISTS article (
+    id          INTEGER PRIMARY KEY, -- 信息ID，与索引表一致
+    site_id     INTEGER NOT NULL DEFAULT 0, -- 站点ID，关联 website.id
+    cid         INTEGER NOT NULL DEFAULT 0, -- 栏目ID，关联 article_category.id
+    ttid        INTEGER NOT NULL DEFAULT 0, -- 标题分类ID
+    crawler_id  INTEGER NOT NULL DEFAULT 0, -- 采集记录ID，0=非采集文章
+    title       TEXT    NOT NULL DEFAULT '', -- 标题
+    ftitle      TEXT    NOT NULL DEFAULT '', -- 副标题
+    smalltext   TEXT    NOT NULL DEFAULT '', -- 简介
+    keyboard    TEXT    NOT NULL DEFAULT '', -- 关键词
+    titlefont   TEXT    NOT NULL DEFAULT '', -- 标题样式
+    titlepic    TEXT    NOT NULL DEFAULT '', -- 标题图片
+    titleurl    TEXT    NOT NULL DEFAULT '', -- 外部链接地址
+    user_id     INTEGER NOT NULL DEFAULT 0, -- 发布者用户ID
+    username    TEXT    NOT NULL DEFAULT '', -- 发布者用户名快照
+    checked_by  INTEGER NOT NULL DEFAULT 0, -- 审核人用户ID
+    onclick     INTEGER NOT NULL DEFAULT 0, -- 点击数
+    plnum       INTEGER NOT NULL DEFAULT 0, -- 评论数
+    totaldown   INTEGER NOT NULL DEFAULT 0, -- 下载数
+    firsttitle  INTEGER NOT NULL DEFAULT 0, -- 头条级别
+    isgood      INTEGER NOT NULL DEFAULT 0, -- 推荐级别
+    ispic       INTEGER NOT NULL DEFAULT 0, -- 是否标题图片信息
+    istop       INTEGER NOT NULL DEFAULT 0, -- 置顶级别
+    isqf        INTEGER NOT NULL DEFAULT 0, -- 是否签发
+    havehtml    INTEGER NOT NULL DEFAULT 0, -- 是否生成过HTML标记
+    ismember    INTEGER NOT NULL DEFAULT 0, -- 来源：1前台发布，0后台发布
+    isurl       INTEGER NOT NULL DEFAULT 0, -- 是否外部链接
+    efz         INTEGER NOT NULL DEFAULT 0, -- 是否父子信息
+    newstempid  INTEGER NOT NULL DEFAULT 0, -- 内容模板ID
+    create_time INTEGER NOT NULL DEFAULT 0,
+    update_time INTEGER NOT NULL DEFAULT 0,
+    newstext    TEXT    DEFAULT NULL, -- 正文内容
+    writer      TEXT    NOT NULL DEFAULT '', -- 作者
+    befrom      TEXT    NOT NULL DEFAULT '', -- 信息来源
+    infotags    TEXT    NOT NULL DEFAULT '', -- TAG标签
+    keyid       TEXT    DEFAULT NULL, -- 相关链接信息ID集合
+    dokey       INTEGER NOT NULL DEFAULT 0, -- 是否替换内容关键字
+    closepl     INTEGER NOT NULL DEFAULT 0, -- 是否关闭评论
+    efzstb      TEXT    NOT NULL DEFAULT '' -- 子信息分表
+);
+
+CREATE INDEX IF NOT EXISTS idx_article_cid ON article (cid);
+CREATE INDEX IF NOT EXISTS idx_article_title ON article (title);
+CREATE INDEX IF NOT EXISTS idx_article_user_id ON article (user_id);
+CREATE INDEX IF NOT EXISTS idx_article_flags ON article (istop, isgood, firsttitle);
+CREATE INDEX IF NOT EXISTS idx_article_site_cid ON article (site_id, cid);
+CREATE INDEX IF NOT EXISTS idx_article_site_user ON article (site_id, user_id);
+
+-- 文章栏目与文章数据
+INSERT INTO `article_category` VALUES (8, 0, '', '新闻中心', '', 'new', '', '|9|10|', '|', 0, 0, 0, '', '', '', 0, 0, 0, 0, 20, 0, 1, 1, 0, 0, '', '', '', 0, 0, 0, 7, 0, 1797267206, 1797434414);
+INSERT INTO `article_category` VALUES (9, 8, '', '公司新闻', '', '1', '', '|9|', '|8|', 1, 0, 1, '', '', '', 0, 0, 0, 0, 20, 0, 1, 1, 0, 0, '', '', '', 3, 0, 0, 7, 0, 1797267278, 1797434414);
+INSERT INTO `article_category` VALUES (10, 8, '', '行业新闻', '', '2', '', '|10|', '|8|', 1, 0, 1, '', '', '', 0, 0, 0, 0, 20, 0, 1, 1, 0, 0, '', '', '', 3, 3, 0, 7, 0, 1797267297, 1797434414);
+INSERT INTO `article_category` VALUES (11, 0, '', '产品中心', '', 'product', '', '|12|13|', '|', 0, 0, 1, '', '', '', 0, 0, 0, 0, 20, 0, 1, 1, 0, 0, '', '', '', 0, 0, 0, 7, 0, 1797267452, 1797434414);
+INSERT INTO `article_category` VALUES (12, 11, '', '推荐设备', '', '1', '', '|12|', '|11|', 1, 0, 1, '', '', '', 0, 0, 0, 0, 20, 0, 1, 1, 0, 0, '', '', '', 2, 0, 0, 7, 0, 1797267497, 1797434414);
+INSERT INTO `article_category` VALUES (13, 11, '', '其他设备', '', '2', '', '|13|', '|11|', 1, 0, 1, '', '', '', 0, 0, 0, 0, 20, 0, 1, 1, 0, 0, '', '', '', 2, 2, 0, 7, 0, 1797267513, 1797434414);
+INSERT INTO `article` VALUES ('1', '7', '9', '0', '0', '公司新闻文章一', '', '这是第一篇文章内容。', '', '', '', '', '1', 'admin', '0', '17', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1797314761', '1797314761', '这是第一篇文章内容。', 'admin', '本站', '公司新闻', '', '0', '0', '');
+INSERT INTO `article` VALUES ('2', '7', '10', '0', '0', '行业新闻文章二', '', '这是第二篇文章内容。', '', '', '', '', '1', 'admin', '1', '24', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1797314761', '1797314761', '这是第二篇文章内容。', 'admin', '本站', '行业新闻', '', '0', '0', '');
+INSERT INTO `article` VALUES ('3', '7', '12', '0', '0', '推荐设备文章三', '', '这是第三篇文章内容。', '', '', '', '', '1', 'admin', '0', '31', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1797314761', '1797314761', '这是第三篇文章内容。', 'admin', '本站', '推荐设备', '', '0', '0', '');
+INSERT INTO `article` VALUES ('4', '7', '13', '0', '0', '其他设备文章四', '', '这是第四篇文章内容。', '', '', '', '', '1', 'admin', '1', '38', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1797314761', '1797314761', '这是第四篇文章内容。', 'admin', '本站', '其他设备', '', '0', '0', '');
+INSERT INTO `article` VALUES ('5', '7', '9', '0', '0', '公司新闻文章五', '', '这是第五篇文章内容。', '', '', '', '', '1', 'admin', '0', '45', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1797314761', '1797314761', '这是第五篇文章内容。', 'admin', '本站', '公司新闻', '', '0', '0', '');
+INSERT INTO `article` VALUES ('6', '7', '10', '0', '0', '行业新闻文章六', '', '这是第六篇文章内容。', '', '', '', '', '1', 'admin', '1', '52', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1797314761', '1797314761', '这是第六篇文章内容。', 'admin', '本站', '行业新闻', '', '0', '0', '');
+INSERT INTO `article` VALUES ('7', '7', '12', '0', '0', '推荐设备文章七', '', '这是第七篇文章内容。', '', '', '', '', '1', 'admin', '0', '59', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1797314761', '1797314761', '这是第七篇文章内容。', 'admin', '本站', '推荐设备', '', '0', '0', '');
+INSERT INTO `article` VALUES ('8', '7', '13', '0', '0', '其他设备文章八', '', '这是第八篇文章内容。', '', '', '', '', '1', 'admin', '1', '66', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1797314761', '1797314761', '这是第八篇文章内容。', 'admin', '本站', '其他设备', '', '0', '0', '');
+INSERT INTO `article` VALUES ('9', '7', '9', '0', '0', '公司新闻文章九', '', '这是第九篇文章内容。', '', '', '', '', '1', 'admin', '0', '73', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1797314761', '1797314761', '这是第九篇文章内容。', 'admin', '本站', '公司新闻', '', '0', '0', '');
+INSERT INTO `article` VALUES ('10', '7', '10', '0', '0', '行业新闻文章十', '', '这是第十篇文章内容。', '', '', '', '', '1', 'admin', '1', '80', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1797314761', '1797314761', '这是第十篇文章内容。', 'admin', '本站', '行业新闻', '', '0', '0', '');

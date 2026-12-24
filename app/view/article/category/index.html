@@ -1,0 +1,80 @@
+<?php
+$siteName = isset($siteName) ? (string) $siteName : 'microthink-framework';
+$tree = isset($tree) && is_array($tree) ? $tree : [];
+
+if (!function_exists('render_category_directory')) {
+    function render_category_directory(array $nodes): string
+    {
+        $html = '';
+        foreach ($nodes as $node) {
+            $title = (string) ($node['title'] ?? '');
+            $intro = (string) ($node['intro'] ?? '');
+            $ftitle = (string) ($node['ftitle'] ?? '');
+            $id = (int) ($node['id'] ?? 0);
+            $disabled = (int) ($node['status'] ?? 1) === 0;
+            $url = e(url('/article/category/' . $id));
+            $html .= '<article class="category-card">'
+                . '<div class="category-card-head"><h3>' . ($disabled ? e($title) : '<a href="' . $url . '">' . e($title) . '</a>') . '</h3>'
+                . ($ftitle !== '' ? '<span>' . e($ftitle) . '</span>' : '')
+                . '</div>'
+                . ($intro !== '' ? '<p>' . e($intro) . '</p>' : '')
+                . '<div class="category-card-foot">' . ($disabled ? '分组栏目' : '<a href="' . $url . '">查看文章 (' . (int) ($node['infos'] ?? 0) . ')</a>') . '</div>'
+                . '</article>';
+            if (!empty($node['children']) && is_array($node['children'])) {
+                $html .= '<div class="category-children">' . render_category_directory($node['children']) . '</div>';
+            }
+        }
+        return $html;
+    }
+}
+?>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>栏目目录 - [!--siteName--]</title>
+    <link rel="stylesheet" href="/theme/ui/layui/css/layui.css">
+    <link rel="stylesheet" href="/theme/index/css/index.css">
+    <link rel="stylesheet" href="/theme/index/css/article.css">
+</head>
+<body class="site-home">
+<header class="site-header is-scrolled">
+    <div class="site-header-inner">
+        <a class="site-logo" href="/">
+            <span class="site-logo-mark">M</span>
+            <span class="site-logo-text"><strong>MORETION</strong><small>摩亭 · 官方网站</small></span>
+        </a>
+        <nav class="site-nav">
+            <a href="/">网站首页</a>
+            <a href="{:url('/article')}">文章中心</a>
+            <a href="{:url('/article/categories')}" class="is-active">栏目目录</a>
+            <a href="{:url('/docs')}">开发文档</a>
+        </nav>
+    </div>
+</header>
+
+<main class="article-page container">
+    <div class="article-breadcrumb">
+        <a href="/">首页</a><span>/</span>
+        <a href="{:url('/article')}">文章中心</a><span>/</span><span>栏目目录</span>
+    </div>
+
+    <div class="article-heading">
+        <h1>栏目目录</h1>
+        <p>按栏目浏览全部文章</p>
+    </div>
+
+    <div class="category-directory">
+        <?= render_category_directory($tree) ?>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-bottom">
+        <span>Copyright © 2026 [!--siteName--] · Powered by microthink-framework</span>
+        <a href="{:url('/docs')}">开发文档</a>
+    </div>
+</footer>
+</body>
+</html>

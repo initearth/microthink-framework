@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use app\controller\Index;
 use app\controller\admin\Admin;
+use app\controller\admin\article\Article as AdminArticle;
+use app\controller\admin\article\Category as AdminArticleCategories;
 use app\controller\admin\Home as AdminHome;
 use app\controller\admin\Init as AdminInit;
 use app\controller\admin\Menu as AdminMenu;
@@ -21,6 +23,8 @@ use app\controller\docs\Helper as DocsHelper;
 use app\controller\docs\Index as DocsIndex;
 use app\controller\docs\Route as DocsRoute;
 use app\controller\docs\Template as DocsTemplate;
+use app\controller\article\Article as FrontArticle;
+use app\controller\article\Category as FrontArticleCategory;
 use app\controller\Feedback;
 use app\controller\Thumbnail;
 
@@ -32,6 +36,12 @@ return [
     'GET /docs.Database/index' => [DocsDatabase::class, 'index'],
     'GET /docs.Helper/index' => [DocsHelper::class, 'index'],
     'GET /docs.Template/index' => [DocsTemplate::class, 'index'],
+
+    'GET /article' => [FrontArticle::class, 'index'],
+    'GET /article/items' => [FrontArticle::class, 'items'],
+    'GET /article/categories' => [FrontArticleCategory::class, 'tree'],
+    'GET /article/category/{cid}' => [FrontArticleCategory::class, 'index'],
+    'GET /article/detail/{id}' => [FrontArticle::class, 'detail'],
 
     'POST /feedback' => [Feedback::class, 'submit'],
 
@@ -78,4 +88,14 @@ return [
     'GET /admin/product.Product/items' => [AdminProducts::class, 'items'],
     'POST /admin/product.Product/save' => [AdminProducts::class, 'save'],
     'POST /admin/product.Product/delete/{id}' => [AdminProducts::class, 'delete'],
+    'GET /admin/article.Category/index' => [AdminArticleCategories::class, 'index'],
+    'GET /admin/article.Category/create' => [AdminArticleCategories::class, 'create'],
+    'GET /admin/article.Category/items' => [AdminArticleCategories::class, 'items'],
+    'POST /admin/article.Category/save' => [AdminArticleCategories::class, 'save'],
+    'POST /admin/article.Category/delete/{id}' => [AdminArticleCategories::class, 'delete'],
+    'GET /admin/article.Article/index' => [AdminArticle::class, 'index'],
+    'GET /admin/article.Article/create' => [AdminArticle::class, 'create'],
+    'GET /admin/article.Article/items' => [AdminArticle::class, 'items'],
+    'POST /admin/article.Article/save' => [AdminArticle::class, 'save'],
+    'POST /admin/article.Article/delete/{id}' => [AdminArticle::class, 'delete'],
 ];

@@ -123,4 +123,28 @@ return [
             ],
         ],
     ],
+    [
+        'id' => '6',
+        'title' => '文章管理',
+        'icon' => 'layui-icon layui-icon-read',
+        'type' => 0,
+        'children' => [
+            [
+                'id' => '60',
+                'title' => '栏目管理',
+                'icon' => 'layui-icon layui-icon-tree',
+                'type' => 1,
+                'openType' => '_iframe',
+                'href' => url('admin/article.Category/index', [], false),
+            ],
+            [
+                'id' => '61',
+                'title' => '文章列表',
+                'icon' => 'layui-icon layui-icon-list',
+                'type' => 1,
+                'openType' => '_iframe',
+                'href' => url('admin/article.Article/index', [], false),
+            ],
+        ],
+    ],
 ];

@@ -1,0 +1,152 @@
+<?php
+$categories = isset($categories) && is_array($categories) ? $categories : [];
+?>
+<!doctype html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#20222A" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="no-referrer" />
+    <base href="/theme/admin/iframe/" />
+    <title>文章栏目 - [!--siteName--]</title>
+    <meta name="renderer" content="webkit" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="../component/layui/css/layui.css" rel="stylesheet" media="all" />
+    <link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />
+    <link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />
+    <link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
+    <script src="../component/iframe/theme-bootstrap.js"></script>
+</head>
+
+<body class="iframe-container">
+    <div class="layui-card watermark">
+        <div class="layui-card-header">文章栏目</div>
+        <div class="layui-card-body">
+            <div class="layui-form-toolbar" style="margin-bottom: 15px;">
+                <div class="layui-inline">
+                    <button type="button" class="layui-btn layui-btn-sm"
+                            data-tab-id="62"
+                            data-tab-url="{:url('admin/article.Category/create', [], false)}"
+                            data-tab-title="新增文章栏目">
+                        <i class="layui-icon layui-icon-add-1"></i> 新增栏目
+                    </button>
+                </div>
+                <div class="layui-inline" style="float: right;">
+                    <select id="article-category-pid" class="layui-select" style="display: inline-block; width: 140px;">
+                        <option value="-1">全部层级</option>
+                        <option value="0">顶级栏目</option>
+                        <?php foreach ($categories as $category): ?>
+                            <option value="<?= (int) $category['id'] ?>"><?= e((string) $category['title']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <input type="text" id="article-category-keyword" class="layui-input layui-input-sm"
+                           style="display: inline-block; width: 220px;" placeholder="搜索栏目名称、别名或简介">
+                    <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="article-category-search">搜索</button>
+                </div>
+            </div>
+            <table class="layui-hide" id="article-category-table" lay-filter="article-category-table"></table>
+        </div>
+    </div>
+
+    <script type="text/html" id="article-category-status-tpl">
+        {{# if (d.status === 1) { }}
+        <span class="layui-badge layui-bg-green">启用</span>
+        {{# } else { }}
+        <span class="layui-badge layui-bg-gray">停用</span>
+        {{# } }}
+    </script>
+
+    <script type="text/html" id="article-category-show-tpl">
+        {{# if (d.showclass === 0) { }}
+        <span class="layui-badge layui-bg-blue">显示</span>
+        {{# } else { }}
+        <span class="layui-badge layui-bg-gray">隐藏</span>
+        {{# } }}
+    </script>
+
+    <script type="text/html" id="article-category-ops-tpl">
+        <a class="layui-btn layui-btn-xs" data-tab-id="62"
+           data-tab-url="{:url('admin/article.Category/create', [], false)}?id={{= d.id }}"
+           data-tab-title="编辑文章栏目">编辑</a>
+        <button type="button" class="layui-btn layui-btn-danger layui-btn-xs" lay-event="delete">删除</button>
+    </script>
+
+    <script src="../component/layui/layui.js"></script>
+    <script src="../component/mytsa/module/storage.js"></script>
+    <script src="../component/iframe/iframe.js"></script>
+    <script src="../theme/iframe/js/workbench.js"></script>
+    <script>
+        layui.use(['table', 'jquery', 'util'], function () {
+            var table = layui.table;
+            var $ = layui.jquery;
+            var deleteBase = "{:url('admin/article.Category/delete', [], false)}";
+
+            function buildWhere() {
+                return {
+                    pid: $('#article-category-pid').val(),
+                    keyword: $.trim($('#article-category-keyword').val())
+                };
+            }
+
+            var tableIns = table.render({
+                elem: '#article-category-table',
+                url: "{:url('admin/article.Category/items', [], false)}",
+                where: buildWhere(),
+                page: true,
+                limit: 10,
+                cols: [[
+                    { field: 'id', title: 'ID', width: 70, fixed: 'left' },
+                    { field: 'title', title: '栏目名称', width: 160 },
+                    { field: 'parent_title', title: '上级栏目', width: 120 },
+                    { field: 'ftitle', title: '别名', width: 100 },
+                    { field: 'article_count', title: '文章数', width: 80, align: 'center' },
+                    { field: 'sort', title: '排序', width: 70, align: 'center' },
+                    { field: 'showclass', title: '导航', width: 80, align: 'center', templet: '#article-category-show-tpl' },
+                    { field: 'status', title: '状态', width: 80, align: 'center', templet: '#article-category-status-tpl' },
+                    { field: 'create_time', title: '创建时间', width: 165,
+                      templet: function (d) { return d.create_time ? layui.util.toDateString(d.create_time * 1000, 'yyyy-MM-dd HH:mm') : '-'; }
+                    },
+                    { title: '操作', width: 140, fixed: 'right', toolbar: '#article-category-ops-tpl' }
+                ]]
+            });
+
+            $('#article-category-search').on('click', function () {
+                tableIns.reload({ where: buildWhere(), page: { curr: 1 } });
+            });
+
+            $('#article-category-keyword').on('keydown', function (e) {
+                if (e.keyCode === 13) {
+                    $('#article-category-search').trigger('click');
+                }
+            });
+
+            table.on('tool(article-category-table)', function (obj) {
+                if (obj.event !== 'delete') {
+                    return;
+                }
+                layer.confirm('确定删除栏目「' + obj.data.title + '」吗？', { icon: 3, title: '提示' }, function (index) {
+                    $.ajax({
+                        url: deleteBase + '/' + obj.data.id,
+                        type: 'POST',
+                        success: function (res) {
+                            if (res && res.ok) {
+                                layer.msg(res.message || '已删除', { icon: 1 });
+                                tableIns.reload();
+                            } else {
+                                layer.msg((res && res.error) || '删除失败', { icon: 2 });
+                            }
+                        },
+                        error: function (xhr) {
+                            layer.msg((xhr.responseJSON && xhr.responseJSON.error) || '请求失败', { icon: 2 });
+                        }
+                    });
+                    layer.close(index);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

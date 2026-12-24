@@ -1,0 +1,305 @@
+<?php
+$category = is_array($category ?? null) ? $category : [];
+$categories = is_array($categories ?? null) ? $categories : [];
+$excludeIds = is_array($excludeIds ?? null) ? $excludeIds : [];
+$isEdit = (int) ($category['id'] ?? 0) > 0;
+?>
+<!doctype html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#20222A" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="no-referrer" />
+    <base href="/theme/admin/iframe/" />
+    <title><?= $isEdit ? '编辑文章栏目' : '新增文章栏目' ?> - [!--siteName--]</title>
+    <meta name="renderer" content="webkit" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="../component/layui/css/layui.css" rel="stylesheet" media="all" />
+    <link href="../theme/iframe/css/iframe.css" rel="stylesheet" media="all" />
+    <link href="../theme/iframe/css/light.css" rel="stylesheet" media="all" />
+    <link href="../theme/extend/css/extend.css" rel="stylesheet" media="all" />
+    <script src="../component/iframe/theme-bootstrap.js"></script>
+</head>
+
+<body class="iframe-container">
+    <div class="layui-card watermark">
+        <div class="layui-card-header"><?= $isEdit ? '编辑文章栏目' : '新增文章栏目' ?></div>
+        <div class="layui-card-body">
+            <form class="layui-form" id="article-category-form" lay-filter="article-category-form">
+                <input type="hidden" name="id" value="<?= (int) ($category['id'] ?? 0) ?>">
+                <div class="layui-row layui-col-space10">
+                    <div class="layui-col-md6">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">栏目名称</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="title" required lay-verify="required" maxlength="80"
+                                       value="<?= e((string) ($category['title'] ?? '')) ?>"
+                                       placeholder="请输入栏目名称" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-md6">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">上级栏目</label>
+                            <div class="layui-input-block">
+                                <select name="pid">
+                                    <option value="0">顶级栏目</option>
+                                    <?php $selectedPid = (int) ($category['pid'] ?? 0); ?>
+                                    <?php foreach ($categories as $item): ?>
+                                        <?php if (in_array((int) $item['id'], $excludeIds, true)) { continue; } ?>
+                                        <option value="<?= (int) $item['id'] ?>" <?= $selectedPid === (int) $item['id'] ? 'selected' : '' ?>>
+                                            <?= e((string) $item['title']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-row layui-col-space10">
+                    <div class="layui-col-md4">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">栏目别名</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="name" maxlength="255"
+                                       value="<?= e((string) ($category['name'] ?? '')) ?>" placeholder="选填" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-md4">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">拼音标识</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="ftitle" maxlength="255"
+                                       value="<?= e((string) ($category['ftitle'] ?? '')) ?>" placeholder="如 new" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-md4">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">图标</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="icon" maxlength="255"
+                                       value="<?= e((string) ($category['icon'] ?? '')) ?>" placeholder="选填" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <label class="layui-form-label">栏目简介</label>
+                    <div class="layui-input-block">
+                        <textarea name="intro" maxlength="5000" placeholder="选填" class="layui-textarea"><?= e((string) ($category['intro'] ?? '')) ?></textarea>
+                    </div>
+                </div>
+
+                <div class="layui-row layui-col-space10">
+                    <div class="layui-col-md4">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">排序</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="sort" value="<?= (int) ($category['sort'] ?? 0) ?>" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-md4">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">状态</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="status" value="1" title="启用" <?= (int) ($category['status'] ?? 1) === 1 ? 'checked' : '' ?>>
+                                <input type="radio" name="status" value="0" title="停用" <?= (int) ($category['status'] ?? 1) === 0 ? 'checked' : '' ?>>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-md4">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">显示导航</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="showclass" value="0" title="显示" <?= (int) ($category['showclass'] ?? 0) === 0 ? 'checked' : '' ?>>
+                                <input type="radio" name="showclass" value="1" title="不显示" <?= (int) ($category['showclass'] ?? 0) === 1 ? 'checked' : '' ?>>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-row layui-col-space10">
+                    <div class="layui-col-md4">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">存放目录</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="classpath" maxlength="255"
+                                       value="<?= e((string) ($category['classpath'] ?? '')) ?>" placeholder="选填" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-md4">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">绑定链接</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="titleurl" maxlength="255"
+                                       value="<?= e((string) ($category['titleurl'] ?? '')) ?>" placeholder="选填" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-md4">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">缩略图</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="titlepic" maxlength="255"
+                                       value="<?= e((string) ($category['titlepic'] ?? '')) ?>" placeholder="选填" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-row layui-col-space10">
+                    <div class="layui-col-md4">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">每页条数</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="lencord" min="1" max="200"
+                                       value="<?= (int) ($category['lencord'] ?? 20) ?>" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-md4">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">站点 ID</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="site_id" min="0"
+                                       value="<?= (int) ($category['site_id'] ?? 0) ?>" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-md4">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">打开方式</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="open_type" maxlength="255"
+                                       value="<?= e((string) ($category['open_type'] ?? '')) ?>" placeholder="选填" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-row layui-col-space10">
+                    <div class="layui-col-md6">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">页面关键字</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="keywords" maxlength="255"
+                                       value="<?= e((string) ($category['keywords'] ?? '')) ?>" placeholder="选填" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-md6">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">页面描述</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="description" maxlength="255"
+                                       value="<?= e((string) ($category['description'] ?? '')) ?>" placeholder="选填" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-row layui-col-space10">
+                    <div class="layui-col-md4">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">列表模板</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="listtempid" value="<?= (int) ($category['listtempid'] ?? 0) ?>" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-md4">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">内容模板</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="newstempid" value="<?= (int) ($category['newstempid'] ?? 0) ?>" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-md4">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">封面模板</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="classtempid" value="<?= (int) ($category['classtempid'] ?? 0) ?>" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <div class="layui-input-block">
+                        <input type="hidden" name="checked" value="0">
+                        <input type="checkbox" name="checked" value="1" title="信息默认审核" <?= (int) ($category['checked'] ?? 1) === 1 ? 'checked' : '' ?>>
+                        <input type="hidden" name="addreinfo" value="0">
+                        <input type="checkbox" name="addreinfo" value="1" title="生成内容页" <?= (int) ($category['addreinfo'] ?? 1) === 1 ? 'checked' : '' ?>>
+                        <input type="hidden" name="nreclass" value="0">
+                        <input type="checkbox" name="nreclass" value="1" title="不生成栏目页" <?= (int) ($category['nreclass'] ?? 0) === 1 ? 'checked' : '' ?>>
+                        <input type="hidden" name="nreinfo" value="0">
+                        <input type="checkbox" name="nreinfo" value="1" title="不生成内容页" <?= (int) ($category['nreinfo'] ?? 0) === 1 ? 'checked' : '' ?>>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <div class="layui-input-block">
+                        <button type="submit" class="layui-btn" lay-submit lay-filter="article-category-save">保存</button>
+                        <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../component/layui/layui.js"></script>
+    <script src="../component/mytsa/module/storage.js"></script>
+    <script src="../component/iframe/iframe.js"></script>
+    <script>
+        layui.use(['form', 'jquery'], function () {
+            var form = layui.form;
+            var $ = layui.jquery;
+            var listUrl = "{:url('admin/article.Category/index', [], false)}";
+
+            form.on('submit(article-category-save)', function (data) {
+                $.ajax({
+                    url: "{:url('admin/article.Category/save', [], false)}",
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data.field),
+                    success: function (res) {
+                        if (res && res.ok) {
+                            layer.msg(res.message || '保存成功', { icon: 1 }, function () {
+                                if (window.parent !== window && window.parent.layui
+                                    && window.parent.layui.admin
+                                    && window.parent.layui.admin.instances
+                                    && window.parent.layui.admin.instances.tabPage) {
+                                    window.parent.layui.admin.instances.tabPage.changePage({
+                                        id: '60',
+                                        url: listUrl,
+                                        title: '栏目管理',
+                                        close: true
+                                    });
+                                } else {
+                                    window.location.href = listUrl;
+                                }
+                            });
+                        } else {
+                            layer.msg((res && res.error) || '保存失败', { icon: 2 });
+                        }
+                    },
+                    error: function (xhr) {
+                        layer.msg((xhr.responseJSON && xhr.responseJSON.error) || '请求失败', { icon: 2 });
+                    }
+                });
+                return false;
+            });
+        });
+    </script>
+</body>
+</html>
